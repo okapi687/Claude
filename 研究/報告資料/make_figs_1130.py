@@ -212,4 +212,140 @@ if os.path.exists(pj):
     fig.text(0.74, 1.0, "α 2倍", ha="center", fontsize=13, color=C2, fontweight="bold")
     fig.subplots_adjust(wspace=0.08, hspace=0.12)
     save(fig, "p1_fig8")
+# ================================================================ 論文と同じ形の図（11/30 の作り直し、論文の図と並べる用）
+PC = {"青": "#1f3fff", "赤": "#e02020", "緑": "#62c32b"}   # 論文2 の図3 の線の色
+RUNS = {"x1": "planN_x1", "x2": "planN"}
+
+
+def npz(run, kind):
+    return np.load(os.path.join(DATA, RUNS[run], f"{kind}.npz"), allow_pickle=True)
+
+
+def plain(ax):
+    for sp in ("top", "right"): ax.spines[sp].set_visible(True)
+
+
+for run in RUNS:
+    # ---- 図3a：P × α の格子（seed 0 の最後の4ステップの軌跡と t=1500 の位置）
+    z = npz(run, "grid"); meta = z["meta"]
+    fig, axs = plt.subplots(4, 5, figsize=(6.2, 5.2))
+    for i, P in enumerate((10, 20, 30, 40)):
+        for j, a in enumerate((0.1, 0.2, 0.3, 0.4, 0.5)):
+            ax = axs[i, j]
+            k = [n for n, m in enumerate(meta) if m[0] == f"P{P}_a{a}" and int(m[4]) == 0][0]
+            tr = z["last"][k].astype(float)
+            for q in range(tr.shape[1]):
+                seg = tr[:, q]
+                if np.abs(np.diff(seg, axis=0)).max() < 10: ax.plot(seg[:, 0], seg[:, 1], color="#8c8c8c", lw=0.6)
+            ax.scatter(tr[-1, :, 0], tr[-1, :, 1], s=3.5, marker="s", color="black", lw=0)
+            ax.set_xlim(0, 50); ax.set_ylim(0, 50); ax.set_xticks([]); ax.set_yticks([]); ax.set_aspect("equal")
+            plain(ax)
+            c = {(10, 0.1): "青", (40, 0.2): "赤", (40, 0.5): "緑"}.get((P, a))
+            for sp in ax.spines.values(): sp.set_color(PC[c] if c else "#555555"); sp.set_linewidth(2.5 if c else 0.8)
+            if i == 0: ax.set_title(f"{a}", fontsize=11, fontweight="normal")
+            if j == 0: ax.set_ylabel(f"{P}", fontsize=11, rotation=0, labelpad=12, va="center")
+    fig.text(0.53, 0.995, "α", ha="center", fontsize=12, style="italic"); fig.text(0.0, 0.5, "P", va="center", fontsize=12, style="italic")
+    fig.subplots_adjust(wspace=0.06, hspace=0.06, left=0.08, right=0.99, top=0.93, bottom=0.01)
+    save(fig, f"p2_{run}_fig3a")
+
+    # ---- 図3b,c：整列度と近傍の個体数の時間変化（seed 0）
+    z = npz(run, "time"); meta = z["meta"]
+    fig, axs = plt.subplots(2, 1, figsize=(4.2, 5.0), sharex=True)
+    for c in ("赤", "緑", "青"):
+        k = [n for n, m in enumerate(meta) if m[0] == c and int(m[4]) == 0][0]
+        axs[0].plot(z["pol"][k], color=PC[c], lw=0.7); axs[1].plot(z["dens"][k], color=PC[c], lw=0.7)
+    axs[0].set_ylim(0, 1.0); axs[0].set_ylabel("polarity（整列度）"); axs[1].set_ylim(0, 5); axs[1].set_ylabel("number of neighbors（密度）")
+    axs[1].set_xlabel("time"); axs[0].text(-0.2, 1.02, "b", transform=axs[0].transAxes, fontsize=16, fontweight="bold")
+    axs[1].text(-0.2, 1.02, "c", transform=axs[1].transAxes, fontsize=16, fontweight="bold")
+    for ax in axs: plain(ax)
+    fig.tight_layout(); save(fig, f"p2_{run}_fig3bc")
+
+    # ---- 図S2a：相互予期・自由移動の個体数の時間変化（seed 0）
+    fig, axs = plt.subplots(2, 1, figsize=(4.0, 5.0), sharex=True)
+    for c in ("赤", "緑", "青"):
+        k = [n for n, m in enumerate(meta) if m[0] == c and int(m[4]) == 0][0]
+        axs[0].plot(z["rules"][k, :, 0], color=PC[c], lw=0.6); axs[1].plot(z["rules"][k, :, 2], color=PC[c], lw=0.6)
+    for ax, lab, t in ((axs[0], "number of mutual anticipation", "a1"), (axs[1], "number of free moving", "a3")):
+        ax.set_ylim(0, 102); ax.set_ylabel(lab, fontsize=10); plain(ax)
+        ax.text(-0.2, 1.02, t, transform=ax.transAxes, fontsize=14, fontweight="bold")
+    axs[1].set_xlabel("time"); fig.tight_layout(); save(fig, f"p2_{run}_figS2a")
+
+
+# ---- 図4b：2体の旋回の力（論文と同じ色の幅 ±2 でそろえる）
+def unwrap(pos, S=50):
+    d = (np.diff(pos.astype(float), axis=0) + S / 2) % S - S / 2
+    return np.concatenate([pos[:1].astype(float), pos[0] + np.cumsum(d, axis=0)])
+
+
+def turn_samples(pos, S=50):
+    """planN_paper2_analyze.py の force_samples と同じ計算（左右の距離・相対的な向き・旋回の力だけ）"""
+    X = unwrap(pos); v = np.diff(X, axis=0); acc = v[1:] - v[:-1]; head = v[:-1]; Xt = X[1:-1]
+    out = []
+    for f in range(2):
+        g_ = 1 - f; h = head[:, f]; nh = np.linalg.norm(h, axis=1)
+        u = np.zeros_like(h); ok = nh > 1e-9; u[ok] = h[ok] / nh[ok, None]
+        nrm = np.stack([-u[:, 1], u[:, 0]], 1); turn = -(acc[:, f] * nrm).sum(1)
+        hg = head[:, g_]; ng = np.linalg.norm(hg, axis=1)
+        r = (Xt[:, g_] - Xt[:, f] + S / 2) % S - S / 2; lr = -(r * nrm).sum(1)
+        ang = np.degrees(np.arccos(np.clip((u * hg).sum(1) / np.maximum(ng, 1e-9), -1, 1)))
+        good = ok & (ng > 1e-9)
+        out.append(np.stack([lr, ang, turn], 1)[good])
+    return np.concatenate(out)
+
+
+XLO = np.arange(-4, 2.01, 0.5); YLO = np.arange(0, 26, 5)
+fig, axs = plt.subplots(1, 2, figsize=(8.4, 3.6))
+for ax, run, ttl, col in zip(axs, ("x1", "x2"), ("α 1倍", "α 2倍"), (C1, C2)):
+    PS_ = np.concatenate([turn_samples(p) for p in npz(run, "pair")["pos"]])
+    lr, ang, tv = PS_.T
+    M = np.full((len(YLO), len(XLO)), np.nan)
+    for i, y0 in enumerate(YLO):
+        sy = (ang >= y0) & (ang < y0 + 20)
+        for j, x0 in enumerate(XLO):
+            s_ = sy & (lr >= x0) & (lr < x0 + 2)
+            if s_.sum() >= 20: M[i, j] = tv[s_].mean()
+    im = ax.imshow(M, origin="lower", cmap="RdBu_r", vmin=-2, vmax=2, aspect="auto",
+                   extent=(XLO[0] + 1 - 0.25, XLO[-1] + 1 + 0.25, YLO[0] + 10 - 2.5, YLO[-1] + 10 + 2.5))
+    ax.set_title(f"{ttl}（最大 {np.nanmax(np.abs(M)):.2f}）", color=col, fontsize=13)
+    ax.set_xlabel("distance left-right（左右の距離）"); ax.set_ylabel("relative heading（相対的な向き）")
+cb = fig.colorbar(im, ax=axs, shrink=0.9, pad=0.02); cb.set_label("turning force（赤＝右へ）")
+save(fig, "p2_fig4b_both")
+
+# ---- 論文1 図8：読み方ごとに、論文と同じ並び（行 α、列 P）
+gp = os.path.join(DATA, "planX_grid.npz")
+if os.path.exists(gp):
+    G = np.load(gp)
+    for v, tag in (("α 1倍", "x1"), ("α 2倍", "x2")):
+        fig, axs = plt.subplots(4, 5, figsize=(6.0, 5.0))
+        for i, a in enumerate((0.3, 0.5, 0.7, 0.9)):
+            for j, P in enumerate((1, 2, 5, 10, 20)):
+                ax = axs[i, j]; tr = G[f"{v}|{P}|{a}"]
+                for k in range(tr.shape[1]):
+                    seg = tr[:, k, :]; jump = np.abs(np.diff(seg, axis=0)).max(1) > 10
+                    for pp in np.split(seg, np.flatnonzero(jump) + 1): ax.plot(pp[:, 0], pp[:, 1], color="black", lw=0.5)
+                ax.scatter(tr[-1, :, 0], tr[-1, :, 1], s=3, color="black", marker="s", lw=0)
+                ax.set_xlim(0, 50); ax.set_ylim(0, 50); ax.set_xticks([]); ax.set_yticks([]); ax.set_aspect("equal")
+                for sp in ax.spines.values(): sp.set_visible(False)
+                if i == 0: ax.set_title(f"{P}", fontsize=12, fontweight="bold")
+                if j == 0: ax.set_ylabel(f"{a}", fontsize=12, fontweight="bold", rotation=0, labelpad=16, va="center")
+        fig.text(0.55, 0.995, "P", ha="center", fontsize=13, style="italic", fontweight="bold")
+        fig.text(0.0, 0.5, "α", va="center", fontsize=13, style="italic")
+        fig.subplots_adjust(wspace=0.08, hspace=0.08, left=0.1, right=0.99, top=0.92, bottom=0.01)
+        save(fig, f"p1_{tag}_fig8")
+
+# ---- 論文1 図11：α ごとに、横軸 内部の揺らぎ（P/30）で整列度（青）と密度（赤）
+pj = os.path.join(DATA, "planX_psweep.json")
+if os.path.exists(pj):
+    R = json.load(open(pj, encoding="utf-8"))
+    for v, tag in (("α 1倍", "x1"), ("α 2倍", "x2")):
+        fig, axs = plt.subplots(2, 2, figsize=(5.6, 5.6))
+        for ax, a in zip(axs.flat, (0.6, 0.5, 0.4, 0.3)):
+            Ps = sorted({r["P"] for r in R})
+            for key, col in (("d25", "red"), ("pol", "blue")):
+                m = [np.mean([r[key] for r in R if r["var"] == v and r["P"] == P and r["alpha"] == a]) for P in Ps]
+                ax.plot(np.array(Ps) / 30, m, color=col, lw=1.3, marker="o", ms=2.5)
+            ax.set_ylim(0, 1); ax.set_xlim(0, 1.02); plain(ax)
+            ax.set_title(f"α = {a}", fontsize=13, fontweight="bold")
+            ax.set_xlabel("Internal Fluctuation（P/30）", fontsize=9); ax.set_ylabel("Polarization/Density", fontsize=9)
+        fig.tight_layout(); save(fig, f"p1_{tag}_fig11")
 print("done")

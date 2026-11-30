@@ -4,7 +4,9 @@
   α 2倍 : 上と同じで、ξ の範囲だけ [−2απ, 2απ]（論文2 のベストと同じ読み方）
 (1) 図11：P=10・30 × α=0.3〜0.9 × 5シード、900 ステップ。整列度・密度（Ls=25）を t=300〜900 で平均
 (2) 図8：P=1・2・5・10・20 × α=0.3・0.5・0.7・0.9、seed 0、600 ステップ。最後の 10 ステップの位置を保存
+(3) 引数 psweep：図11 と同じ形（横軸 内部の揺らぎ＝P/30）。P=1〜30 × α=0.3〜0.6 × 3シード、900 ステップ
 使い方: python planX_paper1_alpha.py   出力は ../report_data/planX_paper1_alpha.json と planX_grid.npz
+        python planX_paper1_alpha.py psweep   出力は ../report_data/planX_psweep.json
 """
 import sys, json, collections
 from pathlib import Path
@@ -39,7 +41,21 @@ def run_grid(job):
     return (name, P, alpha), np.array(tr)
 
 
-if __name__ == "__main__":
+PS = (1, 2, 3, 4, 5, 7, 10, 15, 20, 25, 30)
+
+
+def main_psweep():
+    """(3) 図11 と同じ形：α=0.3〜0.6 ごとに、横軸 内部の揺らぎ（P/30）で整列度・密度。P=1〜30 × 3シード"""
+    jobs = [(v, P, a, s) for v in SCALES for P in PS for a in (0.3, 0.4, 0.5, 0.6) for s in range(3)]
+    with ProcessPoolExecutor() as ex:
+        res = list(ex.map(run_fig11, jobs, chunksize=2))
+    (HERE.parent / "report_data" / "planX_psweep.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("saved", len(res))
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["psweep"]:
+    main_psweep()
+elif __name__ == "__main__":
     AL = (0.3, 0.4, 0.5, 0.6, 0.7, 0.9)
     j11 = [(v, P, a, s) for v in SCALES for P in (10, 30) for a in AL for s in range(5)]
     jg = [(v, P, a) for v in SCALES for P in (1, 2, 5, 10, 20) for a in (0.3, 0.5, 0.7, 0.9)]
