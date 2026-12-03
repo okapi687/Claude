@@ -15,18 +15,20 @@ crab_best.py の CrabBest（論文2 のベストの設定）に、論文1 の (d
       → 論文2 のモデルには速度一致がないので、B の読み方にする：壁の近くの個体は、式(13) の v_u の代わりに
         接線の単位ベクトル t を使う。θ(t+1) = angle(V_u + ω·t)（壁から遠い個体は今までどおり angle(V_u + ω·v_u)）
   - b と b+π のどちらにするか（wall_dir）
-      "random"  : 毎ステップ 1/2 ずつ（式(10a) の文面どおり）
-      "nearest" : 今の基本ベクトルの向きに近いほう（毎ステップ反転して往復しないようにする読み方）
+      "random"   : 毎ステップ 1/2 ずつ（式(10a) の文面どおり）
+      "weighted" : 今の基本ベクトルの向きに近いほうが選ばれやすいランダム。b と今の向きの角度の差を Δ として、
+                   b を確率 (1+cosΔ)/2、b+π を確率 (1−cosΔ)/2 で選ぶ（同じ向きなら必ず b、直角なら 1/2 ずつ）
+      "nearest"  : 今の基本ベクトルの向きに近いほうを必ず選ぶ（12/3 に最初に試した版。比べるために残す）
 
 論文に書いていないので仮に決めた値（どれも引数で変えられる）
   - 容器：中の長さ arena_len=90、幅 arena_w=15（論文3 の 60 cm × 10 cm と同じ 6:1。L=6 は幅の 0.4 倍）
-  - R_W=3（N_W の半径）、初期配置は容器の中にランダム、N=60
+  - R_W=2（N_W の半径。12/3 に 3 から変えた）、初期配置は容器の中にランダム、N=60
 
 場はトーラスではない。容器のまわりに L より厚い壁を置くので、遷移が場の端をまたぐことはない。
 
 使い方
     from hourglass_B import CrabHourglassB, region_counts
-    m = CrabHourglassB(seed=0, P=40, alpha=0.2, wall_dir="nearest")
+    m = CrabHourglassB(seed=0, P=40, alpha=0.2, wall_dir="weighted")
     hist = m.run(2000, record_history=True)
 """
 import sys
@@ -44,9 +46,10 @@ class CrabHourglassB(CrabBest):
 
     arena_len : int, default 90     容器の中の長さ（x 方向、両端の半円を含む）
     arena_w : int, default 15       容器の中の幅（y 方向）
-    R_W : float, default 3          壁を見る近傍 N_W の半径（ユークリッド距離）
-    wall_dir : {"nearest", "random"}, default "nearest"
-        b と b+π のどちらを選ぶか。"random" は式(10a) の文面どおり毎ステップ 1/2 ずつ
+    R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
+    wall_dir : {"random", "weighted", "nearest"}, default "random"
+        b と b+π のどちらを選ぶか。"random" は式(10a) の文面どおり毎ステップ 1/2 ずつ、
+        "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ
 
     Attributes（CrabBest に加えて）
     wall : (S, S) bool              壁のサイト
@@ -55,9 +58,9 @@ class CrabHourglassB(CrabBest):
     """
 
     def __init__(self, N=60, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
-                 arena_len=90, arena_w=15, R_W=3.0, wall_dir="nearest"):
-        if wall_dir not in ("nearest", "random"):
-            raise ValueError(f'wall_dir は "nearest" か "random"（指定値: {wall_dir!r}）')
+                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random"):
+        if wall_dir not in ("random", "weighted", "nearest"):
+            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" のどれか（指定値: {wall_dir!r}）')
         margin = int(np.ceil(L)) + 2                       # 遷移が場の端に届かない厚さ
         S = arena_len + 2 * margin
         self.rng = np.random.default_rng(seed)
@@ -140,9 +143,13 @@ class CrabHourglassB(CrabBest):
             if self.wall_dir == "random":                                            # 式(10a)
                 th = b + np.pi * self.rng.integers(2)
             else:
-                cur = np.arctan2(spv[k, 1], spv[k, 0])
-                diff = np.abs((b - cur + np.pi) % (2 * np.pi) - np.pi)
-                th = b if diff <= np.pi / 2 else b + np.pi
+                cur = np.arctan2(spv[k, 1], spv[k, 0])                               # 今の基本ベクトルの向き
+                if self.wall_dir == "weighted":
+                    p_b = 0.5 * (1.0 + np.cos(b - cur))                              # b を選ぶ確率
+                    th = b if self.rng.random() < p_b else b + np.pi
+                else:
+                    diff = np.abs((b - cur + np.pi) % (2 * np.pi) - np.pi)
+                    th = b if diff <= np.pi / 2 else b + np.pi
             spv[k] = (np.cos(th), np.sin(th))
             self.near_wall[k] = True
 
