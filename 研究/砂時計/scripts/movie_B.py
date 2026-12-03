@@ -7,7 +7,7 @@ movie_B.py — 砂時計のモデル（B）を動かした動画（GIF）を作�
 使い方（研究/砂時計/ で）
     py -3.14 scripts/movie_B.py                       # 赤（P=40, α=0.2）、wall_dir の random と weighted
     py -3.14 scripts/movie_B.py --steps 800 --seed 1
-出力：fig/movie_B_<wall_dir>_R<R_W>_P<P>_a<α>_s<seed>.gif（12/3 の最初の2本は R_W=3 で、名前に R がない）
+出力：fig/movie_B_<wall_dir>_R<R_W>_P<P>_a<α>_s<seed>[_<init>].gif（12/3 の最初の2本は R_W=3 で、名前に R がない）
 """
 import argparse
 import sys
@@ -27,8 +27,8 @@ from hourglass_B import CrabHourglassB, region_counts  # noqa: E402
 plt.rcParams["font.family"] = ["Yu Gothic", "MS Gothic", "sans-serif"]
 
 
-def make_movie(wall_dir, P, alpha, seed, steps, N, tail, every, fps, R_W):
-    m = CrabHourglassB(N=N, P=P, alpha=alpha, seed=seed, wall_dir=wall_dir, R_W=R_W)
+def make_movie(wall_dir, P, alpha, seed, steps, N, tail, every, fps, R_W, init="random"):
+    m = CrabHourglassB(N=N, P=P, alpha=alpha, seed=seed, wall_dir=wall_dir, R_W=R_W, init=init)
     pos, near, rc = [m.position.copy()], [m.near_wall.copy()], [region_counts(m.position, m.x0, m.x1)]
     for _ in range(steps):
         m.step()
@@ -67,10 +67,10 @@ def make_movie(wall_dir, P, alpha, seed, steps, N, tail, every, fps, R_W):
         sc.set_offsets(pos[t])
         sc.set_color(np.where(near[t], "tab:red", "k"))
         cur.set_xdata([t, t])
-        title.set_text(f"B・wall_dir={wall_dir}・R_W={R_W:g}　P={P}, α={alpha}, N={N}, seed={seed}　t={t}")
+        title.set_text(f"B・wall_dir={wall_dir}・R_W={R_W:g}・init={init}　P={P}, α={alpha}, N={N}, seed={seed}　t={t}")
         return lines + [sc, cur, title]
 
-    out = ROOT / "fig" / f"movie_B_{wall_dir}_R{R_W:g}_P{P}_a{alpha}_s{seed}.gif"
+    out = ROOT / "fig" / (f"movie_B_{wall_dir}_R{R_W:g}_P{P}_a{alpha}_s{seed}" + ("" if init == "random" else f"_{init}") + ".gif")
     out.parent.mkdir(exist_ok=True)
     FuncAnimation(fig, update, frames=frames, blit=False).save(out, writer=PillowWriter(fps=fps), dpi=80)
     plt.close(fig)
@@ -90,6 +90,7 @@ if __name__ == "__main__":
     ap.add_argument("--every", type=int, default=2)
     ap.add_argument("--fps", type=int, default=15)
     ap.add_argument("--R_W", type=float, default=2.0)
+    ap.add_argument("--init", default="random")
     a = ap.parse_args()
     for wd in a.wall_dir:
-        make_movie(wd, a.P, a.alpha, a.seed, a.steps, a.N, a.tail, a.every, a.fps, a.R_W)
+        make_movie(wd, a.P, a.alpha, a.seed, a.steps, a.N, a.tail, a.every, a.fps, a.R_W, a.init)

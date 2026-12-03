@@ -12,6 +12,8 @@ oscillation_B.py — 砂時計のモデル（B）が振動しているかを、�
 使い方（研究/砂時計/ で）
     py -3.14 scripts/oscillation_B.py            # 計算して data/oscillation_B.json と fig/osc_B.png を作る
     py -3.14 scripts/oscillation_B.py plot       # json から図だけ作り直す
+    py -3.14 scripts/oscillation_B.py --init swarm   # トーラスで作った群れから始める（data/oscillation_B_swarm.json、fig/osc_B_swarm.png）
+  --init を付けると、wall_dir に "none"（壁の接線を使わない）も足し、最大の塊の割合も測る
 """
 import json
 import sys
@@ -25,23 +27,50 @@ ROOT = HERE.parent                                   # 研究/砂時計/
 sys.path.insert(0, str(ROOT))
 from hourglass_B import CrabHourglassB, swarm_position  # noqa: E402
 
-WALL_DIRS = ["random", "weighted", "nearest"]
+INIT = "random"
+if "--init" in sys.argv:
+    INIT = sys.argv[sys.argv.index("--init") + 1]
+WALL_DIRS = ["random", "weighted", "nearest"] if INIT == "random" else ["random", "weighted", "none"]
 NS = [4, 16, 60]
 SEEDS = range(5)
 T, BURN = 3000, 200
 COND = dict(P=40, alpha=0.2)                         # 論文2 の赤
-OUT_JSON = ROOT / "data" / "oscillation_B.json"
-OUT_FIG = ROOT / "fig" / "osc_B.png"
+SUFFIX = "" if INIT == "random" else f"_{INIT}"
+OUT_JSON = ROOT / "data" / f"oscillation_B{SUFFIX}.json"
+OUT_FIG = ROOT / "fig" / f"osc_B{SUFFIX}.png"
+
+
+def largest_cluster(pos, r=2):
+    """最大の塊に入っている個体の割合（チェビシェフ距離 r 以内をつながっているとみなす）"""
+    adj = np.abs(pos[:, None, :] - pos[None, :, :]).max(-1) <= r
+    n = len(pos)
+    seen = np.zeros(n, bool)
+    best = 0
+    for i in range(n):
+        if seen[i]:
+            continue
+        st, c = [i], 0
+        seen[i] = True
+        while st:
+            j = st.pop()
+            c += 1
+            for k in np.flatnonzero(adj[j] & ~seen):
+                seen[k] = True
+                st.append(k)
+        best = max(best, c)
+    return best / n
 
 
 def run_one(args):
     wall_dir, N, seed = args
-    m = CrabHourglassB(N=N, seed=seed, wall_dir=wall_dir, **COND)
-    x = []
-    for _ in range(T):
+    m = CrabHourglassB(N=N, seed=seed, wall_dir=wall_dir, init=INIT, **COND)
+    x, lc = [], []
+    for t in range(T):
         m.step()
         x.append(swarm_position(m.position, m.x0))
-    return dict(wall_dir=wall_dir, N=N, seed=seed, x=x, arena_len=m.arena_len)
+        if t % 10 == 0:
+            lc.append(largest_cluster(m.position))
+    return dict(wall_dir=wall_dir, N=N, seed=seed, x=x, lc=lc, arena_len=m.arena_len)
 
 
 def analyze(x, arena_len):
@@ -102,7 +131,7 @@ def plot(results):
         bx.set_xlim(0, 0.1); bx.set_xlabel("周波数 [1/ステップ]"); bx.set_ylabel("パワー（割合）")
         bx.set_title("パワースペクトル（5シードの平均）", fontsize=10)
     axes[-1, 0].set_xlabel("ステップ")
-    fig.suptitle(f"B・R_W=2・P={COND['P']}, α={COND['alpha']}（論文3 Fig.3 と同じ見方）", fontsize=11)
+    fig.suptitle(f"B・R_W=2・P={COND['P']}, α={COND['alpha']}・初期配置 {INIT}（論文3 Fig.3 と同じ見方）", fontsize=11)
     fig.tight_layout()
     OUT_FIG.parent.mkdir(exist_ok=True)
     fig.savefig(OUT_FIG, dpi=110)
@@ -110,7 +139,7 @@ def plot(results):
 
 
 def summary(results):
-    print("wall_dir  N | 周期（中央値） | 鋭さ 平均±95%CI | 端から端（3000 ステップ） | 続けた時間 端 / 中央")
+    print("wall_dir  N | 周期（中央値） | 鋭さ 平均±95%CI | 端から端（3000 ステップ） | 続けた時間 端 / 中央 | 最大の塊 t<100 / 全体")
     for wd in WALL_DIRS:
         for N in NS:
             a = [x["a"] for x in results if x["wall_dir"] == wd and x["N"] == N]
@@ -118,11 +147,13 @@ def summary(results):
             print(f"{wd:8s} {N:3d} | {np.median([v['period'] for v in a]):6.1f} "
                   f"({', '.join(f'{v['period']:.0f}' for v in a)}) | {np.mean(sh):.3f}±{ci95(sh):.3f} | "
                   f"{np.mean([v['crossings'] for v in a]):6.1f} | "
-                  f"{np.nanmean([v['stay_end'] for v in a]):5.1f} / {np.nanmean([v['stay_mid'] for v in a]):5.1f}")
+                  f"{np.nanmean([v['stay_end'] for v in a]):5.1f} / {np.nanmean([v['stay_mid'] for v in a]):5.1f} | "
+                  f"{np.mean([np.mean(x['lc'][:10]) for x in results if x['wall_dir'] == wd and x['N'] == N and 'lc' in x] or [np.nan]):.2f} / "
+                  f"{np.mean([np.mean(x['lc']) for x in results if x['wall_dir'] == wd and x['N'] == N and 'lc' in x] or [np.nan]):.2f}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "plot":
+    if "plot" in sys.argv:
         results = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     else:
         jobs = [(wd, N, s) for wd in WALL_DIRS for N in NS for s in SEEDS]

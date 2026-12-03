@@ -22,7 +22,9 @@ crab_best.py の CrabBest（論文2 のベストの設定）に、論文1 の (d
 
 論文に書いていないので仮に決めた値（どれも引数で変えられる）
   - 容器：中の長さ arena_len=90、幅 arena_w=15（論文3 の 60 cm × 10 cm と同じ 6:1。L=6 は幅の 0.4 倍）
-  - R_W=2（N_W の半径。12/3 に 3 から変えた）、初期配置は容器の中にランダム、N=60
+  - R_W=2（N_W の半径。12/3 に 3 から変えた）、N=60
+  - 初期配置は容器の中にランダム（init="random"）、真ん中の囲いで群れを作ってから放す（init="enclosure"、settle=300）、
+    トーラスで作った群れを容器の真ん中に移す（init="swarm"、settle=1000）
 
 場はトーラスではない。容器のまわりに L より厚い壁を置くので、遷移が場の端をまたぐことはない。
 
@@ -47,9 +49,17 @@ class CrabHourglassB(CrabBest):
     arena_len : int, default 90     容器の中の長さ（x 方向、両端の半円を含む）
     arena_w : int, default 15       容器の中の幅（y 方向）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
-    wall_dir : {"random", "weighted", "nearest"}, default "random"
+    wall_dir : {"random", "weighted", "nearest", "none"}, default "random"
         b と b+π のどちらを選ぶか。"random" は式(10a) の文面どおり毎ステップ 1/2 ずつ、
-        "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ
+        "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ。
+        "none" は比べるための版で、壁の接線を使わない（壁は入れないだけ。式(10a)(10b) なし）
+    init : {"random", "enclosure"}, default "random"
+        初期配置。"random" は容器の中にランダム。"enclosure" は容器の真ん中の円い囲い（直径＝容器の幅）の中に
+        ランダムに置き、囲いの中で settle ステップ動かして群れを作ってから囲いを外す（論文3 3.1節の手順）。
+        囲いの壁でも式(10a)(10b) を使う。囲いを外した時点を t=0 にする。
+        "swarm" は、壁のないトーラス（50×50）で settle ステップ動かして群れを作り、進む向きが容器の長い向きに
+        なるように回して容器の真ん中に置く（「群れができたところから」始める。論文にはない手順）
+    settle : int or None            群れを作るステップ数。None なら enclosure 300、swarm 1000
 
     Attributes（CrabBest に加えて）
     wall : (S, S) bool              壁のサイト
@@ -58,62 +68,125 @@ class CrabHourglassB(CrabBest):
     """
 
     def __init__(self, N=60, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
-                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random"):
-        if wall_dir not in ("random", "weighted", "nearest"):
-            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" のどれか（指定値: {wall_dir!r}）')
+                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None):
+        if wall_dir not in ("random", "weighted", "nearest", "none"):
+            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "none" のどれか（指定値: {wall_dir!r}）')
+        if init not in ("random", "enclosure", "swarm"):
+            raise ValueError(f'init は "random" / "enclosure" / "swarm" のどれか（指定値: {init!r}）')
+        if settle is None:
+            settle = {"random": 0, "enclosure": 300, "swarm": 1000}[init]
         margin = int(np.ceil(L)) + 2                       # 遷移が場の端に届かない厚さ
         S = arena_len + 2 * margin
         self.rng = np.random.default_rng(seed)
         self.N, self.S, self.L, self.P, self.alpha, self.c = N, S, L, P, alpha, c
         self.omega, self.seed = omega, seed
         self.arena_len, self.arena_w, self.R_W, self.wall_dir = arena_len, arena_w, R_W, wall_dir
+        self.init, self.settle = init, settle
         self.t = 0
 
         # ---- 容器：両端が半円の細長い形。中心線は (xa, yc)〜(xb, yc) の線分、半径 r ----
         r = arena_w / 2
         yc = (S - 1) / 2
         self.x0, self.x1 = margin - 0.5, margin + arena_len - 0.5
-        xa, xb = self.x0 + r, self.x1 - r
+        arena_wall, arena_tw = self._stadium(S, self.x0 + r, self.x1 - r, yc, r)
+        # 囲い（init="enclosure"）：容器の真ん中に、容器の幅と同じ直径の円（論文3 の直径約 10 cm の囲い）
+        xm = (self.x0 + self.x1) / 2
+        enc_wall, enc_tw = self._stadium(S, xm, xm, yc, r)
+        wall0, tw0 = (enc_wall, enc_tw) if init == "enclosure" else (arena_wall, arena_tw)
+
+        floor = np.flatnonzero(~wall0.ravel())
+        if N > floor.size:
+            raise ValueError(f"N({N}) が{'囲い' if init == 'enclosure' else '容器'}の中のサイト数({floor.size}) を超えています。")
+
+        if init == "swarm":
+            # ---- トーラスで群れを作ってから、進む向きを容器の長い向き（+x）に回して容器の真ん中に移す ----
+            self.position, self.theta, self.settle_history = self._swarm_from_torus(wall0, xm, yc, settle)
+        else:
+            # ---- 初期配置：容器（または囲い）の中のランダムなサイト、向きは一様乱数 ----
+            sites = self.rng.permutation(floor)[:N]
+            self.position = np.stack([sites // S, sites % S], axis=1).astype(int)
+            self.theta = self.rng.uniform(0.0, 2 * np.pi, size=N)
+
+        self.occupancy = -np.ones((S, S), dtype=int)
+        self.occupancy[self.position[:, 0], self.position[:, 1]] = np.arange(N)
+        self.w_ma = np.zeros((S, S), dtype=int)
+        self.near_wall = np.zeros(N, dtype=bool)
+        self._set_walls(wall0, tw0)
+
+        if init == "enclosure":
+            # 囲いの中で settle ステップ動かして群れを作ってから、囲いを外す（論文3 3.1節の手順）
+            self._reset_counters()
+            for _ in range(settle):
+                self.step()
+            self.settle_history = dict(move_counts=dict(self.move_counts))
+            self._set_walls(arena_wall, arena_tw)
+            self.t = 0
+        self._reset_counters()
+
+    def _swarm_from_torus(self, wall, xm, yc, settle, S_torus=50):
+        """
+        init="swarm"：CrabBest（同じ N・L・P・α・ω・seed、50×50 のトーラス）を settle ステップ動かして群れを作る。
+        群れの真ん中を原点にして、直前の移動の平均の向きが +x になるように回し、容器の真ん中に置く。
+        回して四捨五入したときに重なったり壁に入ったりした個体は、一番近い空いた床のサイトに置く。
+        θ も同じ角度だけ回す
+        """
+        c = CrabBest(N=self.N, S=S_torus, L=self.L, P=self.P, alpha=self.alpha, c=self.c, omega=self.omega, seed=self.seed)
+        c.run(settle)
+        ang = c.position * 2 * np.pi / S_torus                       # トーラス上の平均の位置
+        cen = np.arctan2(np.sin(ang).mean(0), np.cos(ang).mean(0)) * S_torus / (2 * np.pi)
+        rel = (c.position - cen + S_torus / 2) % S_torus - S_torus / 2
+        h = np.arctan2(*c.last_displacement.sum(0)[::-1])            # 群れの進む向き
+        R = np.array([[np.cos(-h), -np.sin(-h)], [np.sin(-h), np.cos(-h)]])
+        xy = rel @ R.T + np.array([xm, yc])
+        S = self.S
+        free = ~wall.copy()
+        pos = np.zeros((self.N, 2), dtype=int)
+        X, Y = np.meshgrid(np.arange(S), np.arange(S), indexing="ij")
+        for k in np.argsort(np.hypot(*(xy - [xm, yc]).T)):           # 真ん中に近い個体から置く
+            d = np.where(free, (X - xy[k, 0]) ** 2 + (Y - xy[k, 1]) ** 2, np.inf)
+            i = np.unravel_index(np.argmin(d), d.shape)
+            pos[k] = i
+            free[i] = False
+        hist = dict(torus_steps=settle, heading_deg=float(np.degrees(h)),
+                    moved_sites=int(np.sum(np.abs(pos - np.round(xy)).max(1) > 0)))
+        return pos, (c.theta - h) % (2 * np.pi), hist
+
+    def _reset_counters(self):
+        self.last_displacement = np.zeros((self.N, 2), dtype=int)
+        self.last_rule_counts = (0, 0, 0, 0)
+        self.move_counts = {"MA": 0, "follow": 0, "free": 0, "stay": 0}
+
+    @staticmethod
+    def _stadium(S, xa, xb, yc, r):
+        """中心線 (xa, yc)〜(xb, yc)、半径 r の形（xa=xb なら円）の外側を壁にする。返り値：壁 (S,S)、接線の向き θw (S,S)"""
         X, Y = np.meshgrid(np.arange(S), np.arange(S), indexing="ij")
         cx = np.clip(X, xa, xb)                            # 中心線の上で一番近い点
         nx, ny = X - cx, Y - yc
-        dist = np.hypot(nx, ny)
-        self.wall = dist >= r
-        self.theta_w = np.arctan2(ny, nx) + np.pi / 2      # 壁のサイトの接線の向き θw
-        floor = np.flatnonzero(~self.wall.ravel())
-        if N > floor.size:
-            raise ValueError(f"N({N}) が容器の中のサイト数({floor.size}) を超えています。")
+        wall = np.hypot(nx, ny) >= r
+        return wall, np.arctan2(ny, nx) + np.pi / 2       # 接線は中心線から外へ向かう向きに垂直
 
-        # ---- 初期配置：容器の中のランダムなサイト、向きは一様乱数 ----
-        sites = self.rng.permutation(floor)[:N]
-        self.position = np.stack([sites // S, sites % S], axis=1).astype(int)
-        self.theta = self.rng.uniform(0.0, 2 * np.pi, size=N)
-
-        self.occupancy = -np.ones((S, S), dtype=int)
-        self.occupancy[self.wall] = -2                     # 壁には誰も入れない
-        self.occupancy[self.position[:, 0], self.position[:, 1]] = np.arange(N)
-
-        self.w_ma = np.zeros((S, S), dtype=int)
-        self.last_displacement = np.zeros((N, 2), dtype=int)
-        self.last_rule_counts = (0, 0, 0, 0)
-        self.move_counts = {"MA": 0, "follow": 0, "free": 0, "stay": 0}
-        self.near_wall = np.zeros(N, dtype=bool)
-
-        # ---- 式(10b) の準備：床のサイトごとに、N_W の中で一番近い壁サイトの θw を全部持っておく ----
-        R = int(np.floor(R_W))
-        off = [(dx, dy) for dx in range(-R, R + 1) for dy in range(-R, R + 1) if 0 < dx * dx + dy * dy <= R_W ** 2]
+    def _set_walls(self, wall, theta_w):
+        """壁を入れ替える。壁のサイトは occupancy を -2 にし、式(10b) の表を作り直す"""
+        S = self.S
+        self.occupancy[self.occupancy == -2] = -1
+        self.occupancy[wall] = -2                          # 壁には誰も入れない（個体は壁の外にしかいない前提）
+        self.wall, self.theta_w = wall, theta_w
+        # 式(10b) の準備：床のサイトごとに、N_W の中で一番近い壁サイトの θw を全部持っておく
+        R = int(np.floor(self.R_W))
+        off = [(dx, dy) for dx in range(-R, R + 1) for dy in range(-R, R + 1)
+               if 0 < dx * dx + dy * dy <= self.R_W ** 2]
         self._nearest_tangents = {}
-        for s in floor:
+        for s in np.flatnonzero(~wall.ravel()):
             x, y = divmod(int(s), S)
             best, angs = np.inf, []
             for dx, dy in off:
                 u, v = x + dx, y + dy
-                if self.wall[u, v]:
+                if wall[u, v]:
                     d = dx * dx + dy * dy
                     if d < best - 1e-9:
-                        best, angs = d, [self.theta_w[u, v]]
+                        best, angs = d, [theta_w[u, v]]
                     elif abs(d - best) <= 1e-9:
-                        angs.append(self.theta_w[u, v])
+                        angs.append(theta_w[u, v])
             if angs:
                 self._nearest_tangents[(x, y)] = np.array(angs)
 
@@ -135,7 +208,7 @@ class CrabHourglassB(CrabBest):
         spv[ok] = self._pv_int[ok] / pn[ok, None]
 
         self.near_wall[:] = False
-        for k in range(self.N):
+        for k in (range(self.N) if self.wall_dir != "none" else ()):
             angs = self._nearest_tangents.get((int(self.position[k, 0]), int(self.position[k, 1])))
             if angs is None:
                 continue
