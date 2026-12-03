@@ -29,7 +29,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `研究/paper/` — 再現対象の論文 PDF だけを置く
     - `1_robustSwarmOfSoldierCrabs.pdf`（「論文1」）
     - `2_emergenceOfACoherentAndCohesiveSwarm.pdf` と `2_Appendix.pdf`（「論文2」。Murakami et al. 2017, Sci. Rep.）
+    - `3_crabsHourglass.pdf`〜`7_informationStructureOfHeterogeneousCriticalityFishSchool.pdf`：カニ（と魚の群れ）に関する関連論文（12/3 にユーザーが足した）。再現の対象ではなく参考
   - `研究/報告資料/` — 先生への報告資料（PowerPoint と、それを作るスクリプト）。
+  - `研究/砂時計/` — 砂時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
 - ノートブックは 2〜47MB あり、ほとんどが出力（画像・動画）。中身を見るときは、セルのソースだけを Python で取り出す（`json.load` して `cell["source"]` を読む。Windows のコンソールは cp932 なので、出力は UTF-8 のファイルに書き出してから読む）。
 
 ## コードの構成
