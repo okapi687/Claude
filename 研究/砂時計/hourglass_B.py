@@ -19,6 +19,10 @@ crab_best.py の CrabBest（論文2 のベストの設定）に、論文1 の (d
       "weighted" : 今の基本ベクトルの向きに近いほうが選ばれやすいランダム。b と今の向きの角度の差を Δ として、
                    b を確率 (1+cosΔ)/2、b+π を確率 (1−cosΔ)/2 で選ぶ（同じ向きなら必ず b、直角なら 1/2 ずつ）
       "nearest"  : 今の基本ベクトルの向きに近いほうを必ず選ぶ（12/3 に最初に試した版。比べるために残す）
+      "neighbor" : 近くの個体の直前の移動の平均の向きに近いほうを選ぶ（12/5）。近くの範囲は論文1 の速度一致近傍 N_M と同じ
+                   半径 R_M の正方形（自分を含む）。平均するのは移動の単位ベクトル（式(13) の V_u と同じもの）。
+                   論文1 の「θ を b か b+π にしたあと速度一致」で、近くとそろい直す役を、b と b+π の選び方に入れたもの。
+                   平均が 0（だれも動いていない）なら "nearest" と同じく自分の向きに近いほう
 
 論文に書いていないので仮に決めた値（どれも引数で変えられる）
   - 容器：中の長さ arena_len=90、幅 arena_w=15（論文3 の 60 cm × 10 cm と同じ 6:1。L=6 は幅の 0.4 倍）
@@ -49,9 +53,10 @@ class CrabHourglassB(CrabBest):
     arena_len : int, default 90     容器の中の長さ（x 方向、両端の半円を含む）
     arena_w : int, default 15       容器の中の幅（y 方向）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
-    wall_dir : {"random", "weighted", "nearest", "none"}, default "random"
+    wall_dir : {"random", "weighted", "nearest", "neighbor", "none"}, default "random"
         b と b+π のどちらを選ぶか。"random" は式(10a) の文面どおり毎ステップ 1/2 ずつ、
-        "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ。
+        "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ、
+        "neighbor" は近く（半径 R_M の正方形、自分を含む）の個体の移動の平均の向きに近いほうを選ぶ。
         "none" は比べるための版で、壁の接線を使わない（壁は入れないだけ。式(10a)(10b) なし）
     init : {"random", "enclosure"}, default "random"
         初期配置。"random" は容器の中にランダム。"enclosure" は容器の真ん中の円い囲い（直径＝容器の幅）の中に
@@ -60,6 +65,7 @@ class CrabHourglassB(CrabBest):
         "swarm" は、壁のないトーラス（50×50）で settle ステップ動かして群れを作り、進む向きが容器の長い向きに
         なるように回して容器の真ん中に置く（「群れができたところから」始める。論文にはない手順）
     settle : int or None            群れを作るステップ数。None なら enclosure 300、swarm 1000
+    R_M : int, default 3            wall_dir="neighbor" で平均を取る近傍の半径（論文1 の速度一致近傍 N_M と同じ既定値）
 
     Attributes（CrabBest に加えて）
     wall : (S, S) bool              壁のサイト
@@ -68,9 +74,9 @@ class CrabHourglassB(CrabBest):
     """
 
     def __init__(self, N=60, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
-                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None):
-        if wall_dir not in ("random", "weighted", "nearest", "none"):
-            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "none" のどれか（指定値: {wall_dir!r}）')
+                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3):
+        if wall_dir not in ("random", "weighted", "nearest", "neighbor", "none"):
+            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "none" のどれか（指定値: {wall_dir!r}）')
         if init not in ("random", "enclosure", "swarm"):
             raise ValueError(f'init は "random" / "enclosure" / "swarm" のどれか（指定値: {init!r}）')
         if settle is None:
@@ -81,7 +87,7 @@ class CrabHourglassB(CrabBest):
         self.N, self.S, self.L, self.P, self.alpha, self.c = N, S, L, P, alpha, c
         self.omega, self.seed = omega, seed
         self.arena_len, self.arena_w, self.R_W, self.wall_dir = arena_len, arena_w, R_W, wall_dir
-        self.init, self.settle = init, settle
+        self.init, self.settle, self.R_M = init, settle, int(R_M)
         self.t = 0
 
         # ---- 容器：両端が半円の細長い形。中心線は (xa, yc)〜(xb, yc) の線分、半径 r ----
@@ -196,6 +202,7 @@ class CrabHourglassB(CrabBest):
           壁から遠い個体：q = V_u + ω·v_u(k,t;0)（CrabBest と同じ）
           N_W に壁がある個体：q = V_u + ω·t、t は b か b+π の向きの単位ベクトル
         """
+        R = self.R_M
         d = self.last_displacement.astype(float)
         norm = np.linalg.norm(d, axis=1)
         u = np.zeros((self.N, 2))
@@ -217,6 +224,14 @@ class CrabHourglassB(CrabBest):
                 th = b + np.pi * self.rng.integers(2)
             else:
                 cur = np.arctan2(spv[k, 1], spv[k, 0])                               # 今の基本ベクトルの向き
+                if self.wall_dir == "neighbor":
+                    # 近傍 N_M（半径 R_M の正方形、自分を含む）にいる個体の移動の単位ベクトルの平均
+                    x, y = int(self.position[k, 0]), int(self.position[k, 1])
+                    occ = self.occupancy[x - R:x + R + 1, y - R:y + R + 1]
+                    occ = occ[occ >= 0]
+                    mvec = u[occ].mean(axis=0)
+                    if not np.allclose(mvec, 0.0):
+                        cur = np.arctan2(mvec[1], mvec[0])
                 if self.wall_dir == "weighted":
                     p_b = 0.5 * (1.0 + np.cos(b - cur))                              # b を選ぶ確率
                     th = b if self.rng.random() < p_b else b + np.pi

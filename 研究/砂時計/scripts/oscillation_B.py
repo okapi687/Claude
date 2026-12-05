@@ -13,6 +13,7 @@ oscillation_B.py — 砂時計のモデル（B）が振動しているかを、�
     py -3.14 scripts/oscillation_B.py            # 計算して data/oscillation_B.json と fig/osc_B.png を作る
     py -3.14 scripts/oscillation_B.py plot       # json から図だけ作り直す
     py -3.14 scripts/oscillation_B.py --init swarm   # トーラスで作った群れから始める（data/oscillation_B_swarm.json、fig/osc_B_swarm.png）
+    py -3.14 scripts/oscillation_B.py --dirs weighted,neighbor,none   # 比べる wall_dir を指定する（ファイル名の後ろに付く）
   --init を付けると、wall_dir に "none"（壁の接線を使わない）も足し、最大の塊の割合も測る
 """
 import json
@@ -31,11 +32,15 @@ INIT = "random"
 if "--init" in sys.argv:
     INIT = sys.argv[sys.argv.index("--init") + 1]
 WALL_DIRS = ["random", "weighted", "nearest"] if INIT == "random" else ["random", "weighted", "none"]
+DIRS_TAG = ""
+if "--dirs" in sys.argv:                             # 比べる wall_dir を指定する（例：--dirs weighted,neighbor,none）
+    WALL_DIRS = sys.argv[sys.argv.index("--dirs") + 1].split(",")
+    DIRS_TAG = "_" + "-".join(WALL_DIRS)
 NS = [4, 16, 60]
 SEEDS = range(5)
 T, BURN = 3000, 200
 COND = dict(P=40, alpha=0.2)                         # 論文2 の赤
-SUFFIX = "" if INIT == "random" else f"_{INIT}"
+SUFFIX = ("" if INIT == "random" else f"_{INIT}") + DIRS_TAG
 OUT_JSON = ROOT / "data" / f"oscillation_B{SUFFIX}.json"
 OUT_FIG = ROOT / "fig" / f"osc_B{SUFFIX}.png"
 

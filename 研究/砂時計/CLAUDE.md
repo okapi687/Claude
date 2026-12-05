@@ -10,7 +10,7 @@
   - 設定：α 2倍・round・ω 式どおり・1個体1票（`CrabSwarmPaper2(**PRESETS["best"])` と同じ軌跡。`py -3.14 crab_best.py` で確かめられる）
   - 論文2 のモデルには速度一致がない。式(10a)(10b) の「そのあと速度一致」の置き換え方（A：式(13) のあとで接線の向きに上書き／B：式(13) の v_u の代わりに接線を使う）は、実装の前に決める（`00_論文の砂時計.md` の3節）。
   - 流れ図どおりのサイト中心の相互予期（計画R）は、先生に確認中の候補なので入れていない。
-  - 砂時計のモデルは `hourglass_B.py` の `CrabHourglassB`（B の読み方、12/3）。動画は `scripts/movie_B.py` で `fig/` に作る。
+  - 砂時計のモデルは `hourglass_B.py` の `CrabHourglassB`（B の読み方、12/3）。b と b+π の選び方は `wall_dir`（random・weighted・nearest・neighbor・none）。12/5 の時点で群れがまとまるのは `"neighbor"`（近くの個体の移動の平均の向きで選ぶ、`03_近くの向きで選ぶ.md`）だけ。動画は `scripts/movie_B.py` で `fig/` に作る。
   - 砂時計を足すときは、`crab_best.py` を直接書き換えずに、新しいファイル（継承かコピー）で作る。比べる相手として `crab_best.py` は残す。
   - 本体（`研究/検証/`）で一番よい版が変わったら、ユーザーに確認してから `crab_best.py` を作り直す。
 
