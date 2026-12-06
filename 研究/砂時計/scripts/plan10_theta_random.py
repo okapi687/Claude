@@ -36,6 +36,7 @@ SEEDS = range(5)
 BURN, T = 500, 10000
 OUT_JSON = ROOT / "data" / "plan10_theta_random.json"
 OUT_FIG = ROOT / "fig" / "plan10_theta_random.png"
+TITLE = "砂10：論文1版・θ で速度一致・random、容器 30×15・N=40（seed 0、論文1 図19 と同じ形）"
 
 
 def end_states(left, right, N):
@@ -162,7 +163,7 @@ def plot(results):
         ax.set_title(f"{name}（{', '.join(f'{k}={v:g}' for k, v in dict(BASE, **dict(VARIANTS)[name]).items())}）："
                      f"往復の周期 {'∞' if not np.isfinite(pc) else f'{pc:.0f}'}", fontsize=9)
     axes[-1].set_xlabel("ステップ")
-    fig.suptitle("砂10：論文1版・θ で速度一致・random、容器 30×15・N=40（seed 0、論文1 図19 と同じ形）", fontsize=10)
+    fig.suptitle(TITLE, fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.98))
     fig.savefig(OUT_FIG, dpi=100)
     print(f"図：{OUT_FIG.relative_to(ROOT)}")
