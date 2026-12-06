@@ -68,7 +68,7 @@ def largest_cluster(pos, r=2):
 
 def run_one(args):
     wall_dir, N, seed = args
-    m = CrabHourglassB(N=N, seed=seed, wall_dir=wall_dir, init=INIT, **COND)
+    m = CrabHourglassB(N=N, seed=seed, wall_dir=wall_dir, init=INIT, arena_len=90, **COND)
     x, lc = [], []
     for t in range(T):
         m.step()

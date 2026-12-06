@@ -32,7 +32,7 @@ T_ROT, BURN = 6000, 200
 
 def cluster_run(args):
     wd, init, seed = args
-    m = CrabHourglassB(N=60, seed=seed, wall_dir=wd, init=init, **COND)
+    m = CrabHourglassB(N=60, seed=seed, wall_dir=wd, init=init, arena_len=90, **COND)
     out = []
     for t in range(CK[-1] + 1):
         if t in CK:
@@ -43,7 +43,7 @@ def cluster_run(args):
 
 def rotation_run(args):
     N, seed = args
-    m = CrabHourglassB(N=N, seed=seed, wall_dir="neighbor", **COND)
+    m = CrabHourglassB(N=N, seed=seed, wall_dir="neighbor", arena_len=90, **COND)
     yc = (m.S - 1) / 2
     Lx = m.x1 - m.x0
     passes, cur, ys = [], [], []

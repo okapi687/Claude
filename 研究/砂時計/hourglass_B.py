@@ -25,8 +25,10 @@ crab_best.py の CrabBest（論文2 のベストの設定）に、論文1 の (d
                    平均が 0（だれも動いていない）なら "nearest" と同じく自分の向きに近いほう
 
 論文に書いていないので仮に決めた値（どれも引数で変えられる）
-  - 容器：中の長さ arena_len=90、幅 arena_w=15（論文3 の 60 cm × 10 cm と同じ 6:1。L=6 は幅の 0.4 倍）
-  - R_W=2（N_W の半径。12/3 に 3 から変えた）、N=60
+  - 容器：中の長さ arena_len=30、幅 arena_w=15、N=40（12/6 に論文1 の図18・19 に合わせた。図18 の容器は 約30×15 サイト、
+    図19 は N=40。04_論文1の図との比較.md）。12/3〜12/5 は 90×15・N=60（論文3 の 60 cm × 10 cm と同じ 6:1）で、
+    そのときのスクリプト（oscillation_B.py・neighbor_check.py・movie_B.py）は arena_len=90・N=60 を明示して同じ結果になるようにしてある
+  - R_W=2（N_W の半径。12/3 に 3 から変えた）
   - 初期配置は容器の中にランダム（init="random"）、真ん中の囲いで群れを作ってから放す（init="enclosure"、settle=300）、
     トーラスで作った群れを容器の真ん中に移す（init="swarm"、settle=1000）
 
@@ -50,7 +52,7 @@ class CrabHourglassB(CrabBest):
     """
     砂時計のモデル（B）。CrabBest の引数（N, L, P, alpha, c, omega, seed）に加えて：
 
-    arena_len : int, default 90     容器の中の長さ（x 方向、両端の半円を含む）
+    arena_len : int, default 30     容器の中の長さ（x 方向、両端の半円を含む。12/5 までの既定は 90）
     arena_w : int, default 15       容器の中の幅（y 方向）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
     wall_dir : {"random", "weighted", "nearest", "neighbor", "none"}, default "random"
@@ -73,8 +75,8 @@ class CrabHourglassB(CrabBest):
     x0, x1 : float                  容器の中の x の範囲（区画の数え方に使う）
     """
 
-    def __init__(self, N=60, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
-                 arena_len=90, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3):
+    def __init__(self, N=40, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
+                 arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3):
         if wall_dir not in ("random", "weighted", "nearest", "neighbor", "none"):
             raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "none" のどれか（指定値: {wall_dir!r}）')
         if init not in ("random", "enclosure", "swarm"):
