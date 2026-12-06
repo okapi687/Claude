@@ -26,5 +26,6 @@
 | `04_論文1の図との比較.md` | 砂7 | 論文1 の図18・19 を取り出して比べた。容器 30×15・N=40・周期 約 230（12/6） | `extract_paper1_figs.py`・`compare_paper1_fig.py` |
 | `05_論文の容器で条件を変える.md` | 砂8 | 論文2版・容器 30×15 で P・α・L を変えた（12/6） | `sweep_paper_arena.py` |
 | `06_論文1版と論文2版.md` | 砂9 | 論文1版を作って論文2版と比べた（12/6） | `compare_paper1_paper2.py` |
+| `07_θ速度一致で留まる時間.md` | 砂10 | 論文1版・θ で速度一致・random で R_M・R_W・P・α を1つずつ変えた。往復の回数で周期を数えると論文に近い（12/7） | `plan10_theta_random.py` |
 
 12/5 までのメモに出てくる `crab_best.py`・`hourglass_B.py`・`CrabHourglassB` は今は `old/` にあり、同じものが `model/hourglass_paper2.py`（`CrabBestPaper2`・`CrabHourglassPaper2`）にある。`fig/paper1_original_*` は `paper/論文1の図/` に移した。
