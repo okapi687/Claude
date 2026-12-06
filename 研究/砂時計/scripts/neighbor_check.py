@@ -20,9 +20,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "model"))
 sys.path.insert(0, str(HERE))
-from hourglass_B import CrabHourglassB, swarm_position  # noqa: E402
+from hourglass_paper2 import CrabHourglassPaper2, swarm_position  # noqa: E402
 from oscillation_B import largest_cluster  # noqa: E402
 
 COND = dict(P=40, alpha=0.2)                         # 論文2 の赤
@@ -32,7 +32,7 @@ T_ROT, BURN = 6000, 200
 
 def cluster_run(args):
     wd, init, seed = args
-    m = CrabHourglassB(N=60, seed=seed, wall_dir=wd, init=init, arena_len=90, **COND)
+    m = CrabHourglassPaper2(N=60, seed=seed, wall_dir=wd, init=init, arena_len=90, **COND)
     out = []
     for t in range(CK[-1] + 1):
         if t in CK:
@@ -43,7 +43,7 @@ def cluster_run(args):
 
 def rotation_run(args):
     N, seed = args
-    m = CrabHourglassB(N=N, seed=seed, wall_dir="neighbor", arena_len=90, **COND)
+    m = CrabHourglassPaper2(N=N, seed=seed, wall_dir="neighbor", arena_len=90, **COND)
     yc = (m.S - 1) / 2
     Lx = m.x1 - m.x0
     passes, cur, ys = [], [], []

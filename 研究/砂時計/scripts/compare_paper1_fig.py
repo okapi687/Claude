@@ -23,8 +23,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-sys.path.insert(0, str(ROOT))
-from hourglass_B import CrabHourglassB, region_counts  # noqa: E402
+sys.path.insert(0, str(ROOT / "model"))
+from hourglass_paper2 import CrabHourglassPaper2, region_counts  # noqa: E402
 
 COND = dict(P=40, alpha=0.2)
 SETTINGS = {
@@ -40,7 +40,7 @@ BURN, T = 500, 5000
 def run(args):
     name, seed = args
     s = SETTINGS[name]
-    m = CrabHourglassB(N=s["N"], arena_len=s["arena_len"], arena_w=15, wall_dir=s["wall_dir"], seed=seed, **COND)
+    m = CrabHourglassPaper2(N=s["N"], arena_len=s["arena_len"], arena_w=15, wall_dir=s["wall_dir"], seed=seed, **COND)
     rc, snaps = [], []
     for t in range(BURN + T):
         m.step()

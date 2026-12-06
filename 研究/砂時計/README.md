@@ -1,0 +1,29 @@
+# 砂時計（論文1 の Hourglass Condition）
+
+論文1 の (d) Hourglass Condition（式(10a)(10b)、図16〜19）を実装して、論文3（カニ時計）・論文1 の図と比べて検証するフォルダ。決まりは `CLAUDE.md`、作業の記録は `開発メモ.md`。
+
+## フォルダの中身（12/6 に整理した）
+
+| 場所 | 中身 |
+|---|---|
+| `model/hourglass_paper1.py` | **論文1版**：論文1 の今の一番よい版（CrabBestPaper1）＋砂時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
+| `model/hourglass_paper2.py` | **論文2版**：論文2 のベストの設定（CrabBestPaper2）＋砂時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
+| `paper/` | 参考にする元論文：`1_robustSwarmOfSoldierCrabs.pdf`（論文1）、`2_emergenceOfACoherentAndCohesiveSwarm.pdf`・`2_Appendix.pdf`（論文2、`研究/paper/` からのコピー）、`3_crabsHourglass.pdf`（論文3）。`論文1の図/` は PDF から取り出した論文1 の図16〜19 |
+| `検証/` | 検証のメモ。`00_論文の砂時計.md`（論文に書いてあること・決めたこと）、`01`〜`06`（日付順の検証） |
+| `scripts/` | 計算と図を作るスクリプト（どれも `研究/砂時計/` で `py -3.14 scripts/<名前>.py`） |
+| `data/`・`fig/` | スクリプトの結果と図 |
+| `old/` | 12/3〜12/6 に使っていた `crab_best.py`（論文2版のもと）・`hourglass_B.py`。今は `model/hourglass_paper2.py` に同じ内容がある。比べるために残している |
+
+## 検証のメモ（`検証/`）
+
+| ファイル | 内容 | 主なスクリプト |
+|---|---|---|
+| `00_論文の砂時計.md` | 論文3・論文1 に書いてある砂時計の性質、論文に書いていないので決めたこと | — |
+| `01_Bの振動.md` | 論文2版（B）で b と b+π の選び方を変えて、振動しているかを見た（12/3） | `oscillation_B.py`・`movie_B.py` |
+| `02_群れができない理由.md` | 論文2版で群れが割れる理由（12/3） | `oscillation_B.py --init swarm` |
+| `03_近くの向きで選ぶ.md` | 論文2版・neighbor（近くの個体の移動の平均の向きで選ぶ）（12/5） | `oscillation_B.py --dirs`・`neighbor_check.py` |
+| `04_論文1の図との比較.md` | 論文1 の図18・19 を取り出して比べた。容器 30×15・N=40・周期 約 230（12/6） | `extract_paper1_figs.py`・`compare_paper1_fig.py` |
+| `05_論文の容器で条件を変える.md` | 論文2版・容器 30×15 で P・α・L を変えた（12/6） | `sweep_paper_arena.py` |
+| `06_論文1版と論文2版.md` | 論文1版を作って論文2版と比べた（12/6） | `compare_paper1_paper2.py` |
+
+12/5 までのメモに出てくる `crab_best.py`・`hourglass_B.py`・`CrabHourglassB` は今は `old/` にあり、同じものが `model/hourglass_paper2.py`（`CrabBestPaper2`・`CrabHourglassPaper2`）にある。`fig/paper1_original_*` は `paper/論文1の図/` に移した。

@@ -27,9 +27,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-sys.path.insert(0, str(ROOT))
-from hourglass_B import CrabHourglassB, region_counts  # noqa: E402
-from crab_best import CONDITIONS  # noqa: E402
+sys.path.insert(0, str(ROOT / "model"))
+from hourglass_paper2 import CrabHourglassPaper2, region_counts  # noqa: E402
+from hourglass_paper2 import CONDITIONS  # noqa: E402
 
 CONDS = ["青", "赤", "α0.3", "α0.4", "緑"]
 CONDITIONS = dict(CONDITIONS, **{"α0.3": dict(P=40, alpha=0.3), "α0.4": dict(P=40, alpha=0.4)})
@@ -44,7 +44,7 @@ PAPER = dict(period=230, end75=0.14, mean=[0.34, 0.26, 0.41], peak_cv=None)
 
 def run(args):
     cond, L, wd, seed = args
-    m = CrabHourglassB(seed=seed, L=L, wall_dir=wd, **CONDITIONS[cond])   # 容器 30×15、N=40（既定）
+    m = CrabHourglassPaper2(seed=seed, L=L, wall_dir=wd, **CONDITIONS[cond])   # 容器 30×15、N=40（既定）
     rc, step_len, moved = [], [], []
     for t in range(BURN + T):
         m.step()
@@ -82,7 +82,7 @@ def paper_peak_cv():
     """論文1 図19 の山の高さのばらつき（extract_paper1_figs.py で取り出した画像から）"""
     sys.path.insert(0, str(HERE))
     from PIL import Image
-    path = ROOT / "fig" / "paper1_original_fig19.png"
+    path = ROOT / "paper" / "論文1の図" / "fig19.png"
     if not path.exists():
         return None
     a = np.asarray(Image.open(path).convert("RGB")).astype(int)

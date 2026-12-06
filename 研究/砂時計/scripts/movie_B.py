@@ -21,14 +21,14 @@ from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-sys.path.insert(0, str(ROOT))
-from hourglass_B import CrabHourglassB, region_counts  # noqa: E402
+sys.path.insert(0, str(ROOT / "model"))
+from hourglass_paper2 import CrabHourglassPaper2, region_counts  # noqa: E402
 
 plt.rcParams["font.family"] = ["Yu Gothic", "MS Gothic", "sans-serif"]
 
 
 def make_movie(wall_dir, P, alpha, seed, steps, N, tail, every, fps, R_W, init="random", arena_len=90, L=6.0):
-    m = CrabHourglassB(N=N, P=P, alpha=alpha, seed=seed, wall_dir=wall_dir, R_W=R_W, init=init, arena_len=arena_len, L=L)
+    m = CrabHourglassPaper2(N=N, P=P, alpha=alpha, seed=seed, wall_dir=wall_dir, R_W=R_W, init=init, arena_len=arena_len, L=L)
     pos, near, rc = [m.position.copy()], [m.near_wall.copy()], [region_counts(m.position, m.x0, m.x1)]
     for _ in range(steps):
         m.step()

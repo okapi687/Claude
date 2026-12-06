@@ -25,8 +25,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-sys.path.insert(0, str(ROOT))
-from hourglass_B import CrabHourglassB, swarm_position  # noqa: E402
+sys.path.insert(0, str(ROOT / "model"))
+from hourglass_paper2 import CrabHourglassPaper2, swarm_position  # noqa: E402
 
 INIT = "random"
 if "--init" in sys.argv:
@@ -68,7 +68,7 @@ def largest_cluster(pos, r=2):
 
 def run_one(args):
     wall_dir, N, seed = args
-    m = CrabHourglassB(N=N, seed=seed, wall_dir=wall_dir, init=INIT, arena_len=90, **COND)
+    m = CrabHourglassPaper2(N=N, seed=seed, wall_dir=wall_dir, init=INIT, arena_len=90, **COND)
     x, lc = [], []
     for t in range(T):
         m.step()

@@ -12,7 +12,7 @@ extract_paper1_figs.py — 論文1 の PDF に埋め込まれた図16〜19 の�
 
 使い方（研究/砂時計/ で）
     py -3.14 scripts/extract_paper1_figs.py
-出力：fig/paper1_original_fig16.png・fig17.jpg・fig18.png・fig19.png
+出力：paper/論文1の図/fig16.png・fig17.jpg・fig18.png・fig19.png
 """
 import re
 import zlib
@@ -23,7 +23,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/砂時計/
-PDF = ROOT / "1_robustSwarmOfSoldierCrabs.pdf"
+PDF = ROOT / "paper" / "1_robustSwarmOfSoldierCrabs.pdf"
 DATA = PDF.read_bytes()
 OBJ = {185: "fig16", 191: "fig17", 193: "fig18", 201: "fig19"}
 
@@ -41,7 +41,7 @@ def stream(b):
 
 def extract(n):
     hdr, raw = stream(obj(n))
-    out = ROOT / "fig" / f"paper1_original_{OBJ[n]}"
+    out = ROOT / "paper" / "論文1の図" / OBJ[n]
     if b"DCTDecode" in hdr:
         out = out.with_suffix(".jpg")
         out.write_bytes(raw)
