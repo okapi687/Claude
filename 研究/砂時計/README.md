@@ -28,5 +28,6 @@
 | `06_論文1版と論文2版.md` | 砂9 | 論文1版を作って論文2版と比べた（12/6） | `compare_paper1_paper2.py` |
 | `07_θ速度一致で留まる時間.md` | 砂10 | 論文1版・θ で速度一致・random で R_M・R_W・P・α を1つずつ変えた。往復の回数で周期を数えると論文に近い（12/7） | `plan10_theta_random.py` |
 | `08_RM2の組み合わせ.md` | 砂16 | R_M=2 に P=30・α=0.5 を組み合わせた。大きくは変わらず、砂12 には R_M=2・α=0.5 を使う（12/7） | `plan16_combine.py` |
+| `09_不規則さの理由.md` | 砂17 | 往復が不規則なのは「塊で端に詰まる時期」と「分かれて行き来する時期」の入れ替わり。式(10a) を N_W に入ったときだけ引く once を足した（12/7） | `plan17_irregular.py` |
 
 12/5 までのメモに出てくる `crab_best.py`・`hourglass_B.py`・`CrabHourglassB` は今は `old/` にあり、同じものが `model/hourglass_paper2.py`（`CrabBestPaper2`・`CrabHourglassPaper2`）にある。`fig/paper1_original_*` は `paper/論文1の図/` に移した。

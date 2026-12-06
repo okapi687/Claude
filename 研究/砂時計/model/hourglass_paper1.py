@@ -26,7 +26,8 @@ hourglass_paper1.py — 論文1版の砂時計のモデル（12/6）
       → 容器は両端が半円の細長い形。壁のサイトから容器の中心線（線分）に下ろした向きに垂直な向きを θw にする
   - 式(10b)「近傍 N_W の中で一番近い壁サイトの θw を b とする（同じ距離なら Rd で1つ）」
       → N_W は自分から距離 R_W 以内（ユークリッド距離）のサイト
-  - 式(10a)「θ = Rd{b, b+π}」（wall_dir）："random" 毎ステップ 1/2 ずつ（文面どおり）／"nearest" 今の θ に近いほう
+  - 式(10a)「θ = Rd{b, b+π}」（wall_dir）："random" 毎ステップ 1/2 ずつ（文面どおり）／"nearest" 今の θ に近いほう／
+      "once" N_W に入ったステップで 1/2 ずつ決めて、N_W にいる間は同じほう（b か b+π＝回る向き）を使う（12/7、砂17）
   - 「そのあと全員に速度一致（式(8)）」→ 移動のあと、壁沿いの処理 → 速度一致 の順にする
       vm_source="disp"（今の一番よい版、移動ベクトルの平均）だと、速度一致は θ を使わないので、壁沿いの処理で
       書き換えた θ は近くに個体がいれば上書きされて残らない。式(8) の記号どおりの vm_source="theta"（θ の平均）なら、
@@ -330,9 +331,11 @@ class CrabHourglassPaper1(CrabBestPaper1):
     arena_len : int, default 30     容器の中の長さ（x 方向、両端の半円を含む）
     arena_w : int, default 15       容器の中の幅（y 方向）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
-    wall_dir : {"random", "nearest", "none"}, default "random"
+    wall_dir : {"random", "nearest", "once", "none"}, default "random"
         式(10a) で b と b+π のどちらにするか。"random" は文面どおり毎ステップ 1/2 ずつ、
-        "nearest" は今の θ に近いほう、"none" は比べる用（壁の接線を使わない。壁は入れないだけ）
+        "nearest" は今の θ に近いほう、"once" は N_W に入ったステップで 1/2 ずつ決めて N_W にいる間は同じほう
+        （b は反時計回り、b+π は時計回りに当たるので、回る向きを1回だけ決めることになる）、
+        "none" は比べる用（壁の接線を使わない。壁は入れないだけ）
     vm_source : {"disp", "theta"}, default "disp"
         速度一致（式(8)）で平均するもの。"disp" は近傍の直前の移動ベクトル（論文1 の今の一番よい版）、
         "theta" は近傍の θ（式(8) の記号どおり。単位ベクトルにして平均）
@@ -345,8 +348,8 @@ class CrabHourglassPaper1(CrabBestPaper1):
 
     def __init__(self, N=40, L=4.0, P=10, alpha=0.4, c=2, R_Nf=2, R_M=3, seed=None,
                  arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", vm_source="disp"):
-        if wall_dir not in ("random", "nearest", "none"):
-            raise ValueError(f'wall_dir は "random" / "nearest" / "none" のどれか（指定値: {wall_dir!r}）')
+        if wall_dir not in ("random", "nearest", "once", "none"):
+            raise ValueError(f'wall_dir は "random" / "nearest" / "once" / "none" のどれか（指定値: {wall_dir!r}）')
         if vm_source not in ("disp", "theta"):
             raise ValueError(f'vm_source は "disp" / "theta" のどれか（指定値: {vm_source!r}）')
         margin = int(np.ceil(L)) + max(R_Nf, R_M) + 2           # 遷移・近傍が場の端に届かない厚さ
@@ -379,6 +382,7 @@ class CrabHourglassPaper1(CrabBestPaper1):
         self.occupancy[self.position[:, 0], self.position[:, 1]] = np.arange(N)
         self.w_ma = np.zeros((S, S), dtype=int)
         self.near_wall = np.zeros(N, dtype=bool)
+        self.wall_sense = np.zeros(N, dtype=int)                 # wall_dir="once"：0 なら b、1 なら b+π
 
         self.last_displacement = np.zeros((N, 2), dtype=int)
         self.last_rule_counts = (0, 0, 0, 0)
@@ -403,6 +407,7 @@ class CrabHourglassPaper1(CrabBestPaper1):
         式(10a)(10b)：N_W に壁がある個体は、一番近い壁サイトの接線の向き b（同じ距離なら Rd で1つ）か b+π を θ にする。
         このあと全員に速度一致をかける（論文1 の文面の順番）
         """
+        was_near = self.near_wall.copy()
         self.near_wall[:] = False
         if self.wall_dir == "none":
             return
@@ -413,6 +418,10 @@ class CrabHourglassPaper1(CrabBestPaper1):
             b = angs[self.rng.integers(len(angs))] if len(angs) > 1 else angs[0]          # 式(10b)
             if self.wall_dir == "random":                                                # 式(10a)
                 th = b + np.pi * self.rng.integers(2)
+            elif self.wall_dir == "once":                                                # N_W に入ったときだけ引く
+                if not was_near[k]:
+                    self.wall_sense[k] = self.rng.integers(2)
+                th = b + np.pi * self.wall_sense[k]
             else:
                 diff = np.abs((b - self.theta[k] + np.pi) % (2 * np.pi) - np.pi)
                 th = b if diff <= np.pi / 2 else b + np.pi
@@ -492,7 +501,8 @@ if __name__ == "__main__":
                 and a.move_counts == b.move_counts)
         ok_all &= same
         print(f"もとのモデル {kw}: CrabSwarmPaper1(**BEST) と同じ = {same}")
-    for kw in (dict(wall_dir="random"), dict(wall_dir="nearest", vm_source="theta"), dict(wall_dir="none")):
+    for kw in (dict(wall_dir="random"), dict(wall_dir="nearest", vm_source="theta"), dict(wall_dir="once", vm_source="theta"),
+               dict(wall_dir="none")):
         m = CrabHourglassPaper1(seed=0, **kw)
         inside = True
         for _ in range(300):
