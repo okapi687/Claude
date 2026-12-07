@@ -1,29 +1,241 @@
-"""ゼミ資料（make_slides_seminar.py）のための、モデルのしくみの図を作る。出力は ./img/sem_*.png
-図は 検証/report_scripts/make_paper2_best_html.py（論文2 のベストのモデルの説明ページ）と同じものを、PNG で書き出す。
-モデルは model/MAM_basic_paper2_best.py（seed 0）。1分ほどかかる。
+"""ゼミ資料（make_slides_seminar.py）の図を作る。出力は ./img/sem_*.png
+(1) モデルのしくみの図（sem_fan・sem_one_step・sem_theta・sem_snap）
+    検証/report_scripts/make_paper2_best_html.py（論文2 のベストのモデルの説明ページ）と同じ図を PNG で書き出す。
+    モデルは model/MAM_basic_paper2_best.py（seed 0）。1分ほどかかる。
+(2) 論文2 の α 1倍と 2倍の比較の図（sem_p2_*）
+    11/30 の計画N のデータ（検証/report_data/planN（2倍）・planN_x1（1倍））から描く。モデルは回さない。
+    11/30 の報告の図3b,c・図S2 は seed 0 の1本だけだった。1倍の seed 0 は外れたシード（赤の整列度 0.39、
+    10シードの平均 0.24）なので、ここでは10シードを細い線、平均を太い線で描き、論文の値を点線で入れる。
+(3) 論文の図の切り抜き（paper_p2_fig4c・paper_p2_figS4）。make_paper_figs_1130.py と同じやり方（pymupdf）。
+
+使い方：python make_figs_seminar.py        … 全部
+        python make_figs_seminar.py data   … (2)(3) だけ（モデルを回さない）
 """
 import base64
 import importlib.util
+import json
 import os
+import sys
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEN = os.path.dirname(HERE)
-SRC = os.path.join(KEN, "検証", "report_scripts", "make_paper2_best_html.py")
-OUT = os.path.join(HERE, "img")
+V = os.path.join(KEN, "検証")
+DATA, RFIG, OUT = os.path.join(V, "report_data"), os.path.join(V, "report_fig"), os.path.join(HERE, "img")
+ONLY_DATA = len(sys.argv) > 1 and sys.argv[1] == "data"
 
-spec = importlib.util.spec_from_file_location("best_html", SRC)
-bh = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bh)
+plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "MS Gothic", "sans-serif"]
+plt.rcParams.update({"axes.edgecolor": "#888888", "axes.labelcolor": "#323232", "xtick.color": "#4A4A4A",
+                     "ytick.color": "#4A4A4A", "font.size": 11})
+C1, C2, CP = "#1B587C", "#B85A08", "#9A9A9A"          # α 1倍・α 2倍・論文（スライドの色と同じ）
+PC = {"青": "#1f3fff", "赤": "#e02020", "緑": "#62c32b"}   # 論文2 の図3 の線の色
+RUNS = {"x1": "planN_x1", "x2": "planN"}
+PAPER3B = {"赤": 0.93, "緑": 0.35, "青": 0.2}             # 論文 図3b（t=1000〜1500 の目安）
+PAPER3C = {"赤": 4.0, "緑": 3.2, "青": 0.65}              # 論文 図3c
 
 
-def save(name, uri):
-    with open(os.path.join(OUT, f"sem_{name}.png"), "wb") as f:
-        f.write(base64.b64decode(uri.split(",", 1)[1]))
+def save_fig(fig, name):
+    fig.savefig(os.path.join(OUT, f"sem_{name}.png"), dpi=200, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
     print("saved", name)
 
 
-res = bh.run_all()
-save("fan", bh.fig_fan())                 # 可能的遷移の扇（3条件）
-save("one_step", bh.fig_one_step(res))    # 人気度と、ルールごとの移動
-save("theta", bh.fig_theta())             # 式(13) の向きの更新
-save("snap", bh.fig_snapshots(res))       # 3条件のスナップショット
+# ================================================================ (1) モデルのしくみの図
+if not ONLY_DATA:
+    spec = importlib.util.spec_from_file_location("best_html", os.path.join(V, "report_scripts", "make_paper2_best_html.py"))
+    bh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bh)
+
+    def save_uri(name, uri):
+        with open(os.path.join(OUT, f"sem_{name}.png"), "wb") as f:
+            f.write(base64.b64decode(uri.split(",", 1)[1]))
+        print("saved", name)
+
+    res = bh.run_all()
+    save_uri("fan", bh.fig_fan())                 # 可能的遷移の扇（3条件）
+    save_uri("one_step", bh.fig_one_step(res))    # 人気度と、ルールごとの移動
+    save_uri("theta", bh.fig_theta())             # 式(13) の向きの更新
+    save_uri("snap", bh.fig_snapshots(res))       # 3条件のスナップショット
+
+
+# ================================================================ (2) 論文2 の α 1倍と 2倍
+def npz(run, kind):
+    return np.load(os.path.join(DATA, RUNS[run], f"{kind}.npz"), allow_pickle=True)
+
+
+def boxed(ax):
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(True)
+
+
+def keys_of(meta, c):
+    return [n for n, m in enumerate(meta) if m[0] == c]
+
+
+# ---- 図3b,c：10シード（細い線）と平均（太い線）、論文の値（点線）
+for run in RUNS:
+    z = npz(run, "time"); meta = z["meta"]
+    fig, axs = plt.subplots(2, 1, figsize=(4.2, 5.0), sharex=True)
+    for c in ("赤", "緑", "青"):
+        ks = keys_of(meta, c)
+        for ax, key, ref in ((axs[0], "pol", PAPER3B), (axs[1], "dens", PAPER3C)):
+            for k in ks:
+                ax.plot(z[key][k], color=PC[c], lw=0.4, alpha=0.3)
+            ax.plot(z[key][ks].mean(0), color=PC[c], lw=1.6)
+            ax.axhline(ref[c], color=PC[c], ls=":", lw=1.2)
+    axs[0].set_ylim(0, 1.0); axs[0].set_ylabel("polarity（整列度）")
+    axs[1].set_ylim(0, 5); axs[1].set_ylabel("number of neighbors（密度）"); axs[1].set_xlabel("time")
+    axs[0].text(-0.2, 1.02, "b", transform=axs[0].transAxes, fontsize=16, fontweight="bold")
+    axs[1].text(-0.2, 1.02, "c", transform=axs[1].transAxes, fontsize=16, fontweight="bold")
+    for ax in axs:
+        boxed(ax)
+    fig.tight_layout(); save_fig(fig, f"p2_{run}_fig3bc")
+
+    # ---- 図S2a：相互予期（a1）・自由移動（a3）の個体数、同じ描き方。論文の青の値（63・32）を点線で
+    fig, axs = plt.subplots(2, 1, figsize=(4.0, 5.0), sharex=True)
+    for c in ("赤", "緑", "青"):
+        ks = keys_of(meta, c)
+        for ax, r in ((axs[0], 0), (axs[1], 2)):
+            for k in ks:
+                ax.plot(z["rules"][k, :, r], color=PC[c], lw=0.4, alpha=0.3)
+            ax.plot(z["rules"][ks, :, r].mean(0), color=PC[c], lw=1.4)
+    axs[0].axhline(63, color=PC["青"], ls=":", lw=1.2); axs[1].axhline(32, color=PC["青"], ls=":", lw=1.2)
+    for ax, lab, t in ((axs[0], "number of mutual anticipation", "a1"), (axs[1], "number of free moving", "a3")):
+        ax.set_ylim(0, 102); ax.set_ylabel(lab, fontsize=10); boxed(ax)
+        ax.text(-0.2, 1.02, t, transform=ax.transAxes, fontsize=14, fontweight="bold")
+    axs[1].set_xlabel("time"); fig.tight_layout(); save_fig(fig, f"p2_{run}_figS2a")
+
+
+# ---- 図3b,c の値：整列度・密度（t=1000〜1500、10シードの平均と 95% 信頼区間）と、赤がそろう時刻
+def late(run, key):
+    z = npz(run, "time"); meta = z["meta"]
+    return {c: z[key][keys_of(meta, c)][:, 1000:].mean(1) for c in ("青", "赤", "緑")}
+
+
+def align_time(run):
+    """planN_paper2_analyze.py と同じ：整列度の 50 ステップ移動平均が、t=1000〜1500 の平均の 90% に初めて届く時刻"""
+    z = npz(run, "time"); meta = z["meta"]; out = []
+    for k in keys_of(meta, "赤"):
+        p = z["pol"][k]; sm = np.convolve(p, np.ones(50) / 50, mode="valid")
+        hit = np.flatnonzero(sm >= 0.9 * p[1000:].mean())
+        out.append(int(hit[0]) + 50 if len(hit) else np.nan)   # 窓の終わりの時刻
+    return np.array(out, float)
+
+
+def ci(a):
+    return 1.96 * a.std(ddof=1) / np.sqrt(len(a))
+
+
+fig, axs = plt.subplots(1, 3, figsize=(12.5, 3.6), gridspec_kw=dict(width_ratios=[1, 1, 0.75]))
+x = np.arange(3); w = 0.27
+for ax, key, ref, ttl, ylab in ((axs[0], "pol", PAPER3B, "図3b：整列度", "整列度"),
+                                (axs[1], "dens", PAPER3C, "図3c：密度", "密度（周り 3×3 の個体数）")):
+    L1, L2 = late("x1", key), late("x2", key)
+    cs = ("青", "赤", "緑")
+    ax.bar(x - w, [L1[c].mean() for c in cs], w, yerr=[ci(L1[c]) for c in cs], color=C1, capsize=3, label="α 1倍")
+    ax.bar(x, [L2[c].mean() for c in cs], w, yerr=[ci(L2[c]) for c in cs], color=C2, capsize=3, label="α 2倍")
+    ax.bar(x + w, [ref[c] for c in cs], w, color="white", edgecolor=CP, hatch="///", label="論文")
+    for i, c in enumerate(cs):
+        for dx, v, e in ((-w, L1[c].mean(), ci(L1[c])), (0, L2[c].mean(), ci(L2[c])), (w, ref[c], 0)):
+            ax.text(i + dx, v + e + (0.015 if key == "pol" else 0.07), f"{v:.2f}", ha="center", fontsize=8.5)
+    ax.set_xticks(x); ax.set_xticklabels(["青 P10 α0.1", "赤 P40 α0.2", "緑 P40 α0.5"])
+    for t, c in zip(ax.get_xticklabels(), cs):
+        t.set_color(PC[c])
+    ax.set_title(ttl, fontsize=13, fontweight="bold"); ax.set_ylabel(ylab)
+    ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
+axs[0].set_ylim(0, 1.05); axs[1].set_ylim(0, 5.2); axs[0].legend(fontsize=9, loc="upper right")
+T1, T2 = align_time("x1"), align_time("x2")
+rng = np.random.default_rng(0)
+for i, (T, col) in enumerate(((T1, C1), (T2, C2))):
+    axs[2].scatter(i + rng.uniform(-0.12, 0.12, len(T)), T, color=col, s=26, zorder=3)
+    axs[2].plot([i - 0.25, i + 0.25], [np.nanmedian(T)] * 2, color="black", lw=2)
+axs[2].axhline(600, color=CP, ls=":", lw=1.5); axs[2].text(1.45, 610, "論文 約600", ha="right", fontsize=9, color="#555555")
+axs[2].set_xticks([0, 1]); axs[2].set_xticklabels(["α 1倍（参考）", "α 2倍"]); axs[2].set_xlim(-0.5, 1.5)
+axs[2].set_ylabel("time step"); axs[2].set_title("赤がそろう時刻（黒線＝中央値）", fontsize=13, fontweight="bold")
+axs[2].spines["top"].set_visible(False); axs[2].spines["right"].set_visible(False)
+fig.tight_layout(); save_fig(fig, "p2_values")
+print("  赤がそろう時刻 1倍", np.sort(T1), " 2倍", np.sort(T2))
+
+
+# ---- 図4c：2体の加速の力（論文と同じ軸：横 相対的な向き、縦 前後の距離。色の幅は論文と同じ ±3）
+def unwrap(pos, S=50):
+    d = (np.diff(pos.astype(float), axis=0) + S / 2) % S - S / 2
+    return np.concatenate([pos[:1].astype(float), pos[0] + np.cumsum(d, axis=0)])
+
+
+def speed_samples(pos, S=50):
+    """make_figs_1130.py の turn_samples と同じ計算で、前後の距離・相対的な向き・加速の力を返す"""
+    X = unwrap(pos); v = np.diff(X, axis=0); acc = v[1:] - v[:-1]; head = v[:-1]; Xt = X[1:-1]
+    out = []
+    for f in range(2):
+        g_ = 1 - f; h = head[:, f]; nh = np.linalg.norm(h, axis=1)
+        u = np.zeros_like(h); ok = nh > 1e-9; u[ok] = h[ok] / nh[ok, None]
+        spd = (acc[:, f] * u).sum(1)
+        hg = head[:, g_]; ng = np.linalg.norm(hg, axis=1)
+        r = (Xt[:, g_] - Xt[:, f] + S / 2) % S - S / 2; fb = (r * u).sum(1)
+        ang = np.degrees(np.arccos(np.clip((u * hg).sum(1) / np.maximum(ng, 1e-9), -1, 1)))
+        good = ok & (ng > 1e-9)
+        out.append(np.stack([fb, ang, spd], 1)[good])
+    return np.concatenate(out)
+
+
+XLO = np.arange(0, 26, 5)            # 相対的な向き：0〜45°を 20° の窓で（中心 10〜35°、図4b の図と同じ）
+YLO = np.arange(-4, 2.01, 0.5)       # 前後の距離：2 の窓で（中心 −3〜3）
+fig, axs = plt.subplots(1, 2, figsize=(8.4, 3.6))
+for ax, run, ttl, col in zip(axs, ("x1", "x2"), ("α 1倍", "α 2倍"), (C1, C2)):
+    S_ = np.concatenate([speed_samples(p) for p in npz(run, "pair")["pos"]])
+    fb, ang, sv = S_.T
+    M = np.full((len(YLO), len(XLO)), np.nan)
+    for i, y0 in enumerate(YLO):
+        sy = (fb >= y0) & (fb < y0 + 2)
+        for j, x0 in enumerate(XLO):
+            s_ = sy & (ang >= x0) & (ang < x0 + 20)
+            if s_.sum() >= 20:
+                M[i, j] = sv[s_].mean()
+    im = ax.imshow(M, origin="lower", cmap="RdBu_r", vmin=-3, vmax=3, aspect="auto",
+                   extent=(XLO[0] + 10 - 2.5, XLO[-1] + 10 + 2.5, YLO[0] + 1 - 0.25, YLO[-1] + 1 + 0.25))
+    ax.set_title(f"{ttl}（最大 {np.nanmax(np.abs(M)):.2f}）", color=col, fontsize=13, fontweight="bold")
+    ax.set_xlabel("relative heading（相対的な向き）")
+axs[0].set_ylabel("distance front-back（前後の距離）")
+cb = fig.colorbar(im, ax=axs, shrink=0.9, pad=0.02); cb.set_label("speeding force（赤＝速くなる）")
+save_fig(fig, "p2_fig4c_both")
+
+
+# ================================================================ (3) 論文の図の切り抜き
+try:
+    import pymupdf
+    PAPER = os.path.join(KEN, "paper")
+    CROPS = {
+        "p2_fig4c": ("2_emergenceOfACoherentAndCohesiveSwarm.pdf", 6, (355, 250, 560, 432)),   # 論文2 図4c：2体の加速の力
+        "p2_figS4": ("2_Appendix.pdf", 8, (183, 128, 500, 340)),                               # 付録 図S4（説明文では Figure S3）：3体
+        "p2_figS4_turn": ("2_Appendix.pdf", 8, (183, 236, 500, 340)),                          # 図S4 の下の段（旋回の力 b2・c2・d2）
+    }
+    for name, (pdf, page, clip) in CROPS.items():
+        pg = pymupdf.open(os.path.join(PAPER, pdf))[page - 1]
+        pg.get_pixmap(dpi=220, clip=pymupdf.Rect(*clip)).save(os.path.join(OUT, f"paper_{name}.png"))
+        print("saved paper", name)
+except ImportError:
+    print("pymupdf がないので、論文の図の切り抜きは飛ばした")
+
+
+# ---- 図S4：3体の旋回の力（b シミュレーション・c 2体の力の平均で予測・d 差）。fig40（2倍）・fig45（1倍）の下の段を切り出す
+def crop_bottom(name):
+    im = Image.open(os.path.join(RFIG, name + ".png")).convert("RGB")
+    W_, H_ = im.size
+    return im.crop((0, int(H_ * 0.505), W_, H_))
+
+
+rows = [("α 1倍", C1, crop_bottom("fig45_planN_x1_trio")), ("α 2倍", C2, crop_bottom("fig40_planN_trio"))]
+pp = os.path.join(OUT, "paper_p2_figS4_turn.png")
+if os.path.exists(pp):
+    rows.insert(0, ("論文 図S4（下の段）", "#555555", Image.open(pp).convert("RGB")))
+fig, axs = plt.subplots(len(rows), 1, figsize=(9.0, 3.1 * len(rows)))
+for ax, (ttl, col, im) in zip(axs, rows):
+    ax.imshow(im); ax.set_axis_off()
+    ax.set_title(ttl, color=col, fontsize=14, fontweight="bold", loc="left")
+fig.tight_layout(); save_fig(fig, "p2_trio_turn")
