@@ -1,4 +1,4 @@
-"""論文2 のベストのモデル（model/MAM_paper2_best.py）の挙動を説明する HTML を作る（12/4）。
+"""論文2 のベストのモデル（model/MAM_basic_paper2_best.py）の挙動を説明する HTML を作る（12/4）。
 
 出力：研究/検証/論文2/ベストのモデルの挙動.html（図は base64 で埋め込むので、この1ファイルだけで見られる）
 新しい図はこのスクリプトでモデルを回して描く（seed 0、1シード）。10シードの集計値と fig36・fig38・fig39 は
@@ -18,8 +18,8 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEN = os.path.dirname(os.path.dirname(HERE))           # 研究/
 sys.path.insert(0, KEN)
-from model.MAM_paper2_best import (CrabSwarmPaper2Best, CONDITIONS, ALPHA_SCALE,   # noqa: E402
-                                   polarization2, density_paper2)
+from model.MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS, ALPHA_SCALE   # noqa: E402
+from model.MAM_paper2 import polarization2, density_paper2   # noqa: E402  評価関数はモデルのファイルに入れていない
 
 OUT = os.path.join(KEN, "検証", "論文2", "ベストのモデルの挙動.html")
 FIG = os.path.join(KEN, "検証", "report_fig")
@@ -58,7 +58,7 @@ def centered(pos, S, ref=None):
 def fig_fan():
     fig, axs = plt.subplots(1, 3, figsize=(10.5, 3.6))
     for ax, (name, cond) in zip(axs, CONDITIONS.items()):
-        m = CrabSwarmPaper2Best(N=1, S=50, seed=1, **cond)
+        m = SoldierCrabSwarm_paper2_best(N=1, S=50, seed=1, **cond)
         m.position[:] = 25
         m.theta[:] = 0.0
         pts = []
@@ -96,7 +96,7 @@ def fig_fan():
 def run_all():
     res = {}
     for name, cond in CONDITIONS.items():
-        m = CrabSwarmPaper2Best(seed=0, **cond)
+        m = SoldierCrabSwarm_paper2_best(seed=0, **cond)
         pol, dens, rules, hist = [], [], [], [m.position.copy()]
         snap = {}
         for t in range(1, T + 1):
@@ -191,7 +191,7 @@ def fig_red_process(res):
 def fig_one_step(res):
     """赤の t=300 から1ステップだけ進めて、人気度と各個体のルールを描く"""
     snap = res["赤"]["snap"]
-    m = CrabSwarmPaper2Best(seed=0, **CONDITIONS["赤"])
+    m = SoldierCrabSwarm_paper2_best(seed=0, **CONDITIONS["赤"])
     m.run(300)                                    # 同じ seed なので res と同じ状態になる
     assert np.array_equal(m.position, snap["pos"])
     before = m.position.copy()
@@ -438,16 +438,16 @@ def build_html(img, t_al, res):
 <h2 id="code">使い方</h2>
 <pre>
 # 研究/ をカレントディレクトリにして
-from model.MAM_paper2_best import CrabSwarmPaper2Best, CONDITIONS, simulate
+from model.MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS
+from model.MAM_paper2 import polarization2, density_paper2       # 評価関数（モデルのファイルには入れていない）
 
-m = CrabSwarmPaper2Best(seed=0, **CONDITIONS["赤"])   # 青・赤・緑
+m = SoldierCrabSwarm_paper2_best(seed=0, **CONDITIONS["赤"])   # 青・赤・緑
 hist = m.run(1500, record_history=True)               # 位置の履歴 (1501, 100, 2)
 m.last_rule                                           # 最後のステップで各個体が使ったルール（0 相互予期 1 追従 2 自由移動 3 留まる）
-
-pol, dens, rules = simulate(1500, seed=0, **CONDITIONS["緑"])   # 整列度・密度・ルールの割合の時系列
+polarization2(m.last_displacement), density_paper2(m.position, m.S)   # 最後のステップの整列度・密度
 </pre>
 <ul>
-<li><code>model/MAM_paper2_best.py</code>：ベストの設定だけのモデル。<code>MAM_paper2.py</code> の <code>CrabSwarmPaper2(**PRESETS["best"])</code> と同じ軌跡になる（<code>python -m model.MAM_paper2_best</code> で確かめられる）。</li>
+<li><code>model/MAM_basic_paper2_best.py</code>：ベストの設定だけのモデル（評価関数は入れていない）。<code>MAM_paper2.py</code> の <code>CrabSwarmPaper2(**PRESETS["best"])</code> と同じ軌跡になる（<code>python -m model.MAM_basic_paper2_best</code> で確かめられる）。</li>
 <li>この HTML は <code>検証/report_scripts/make_paper2_best_html.py</code> で作り直せる。</li>
 <li>詳しい結果：<code>検証/論文2/00_まとめと課題.md</code>・<code>α2倍_全図の再現.md</code>・<code>03_残ったずれ.md</code>。</li>
 </ul>

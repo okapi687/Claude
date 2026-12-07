@@ -1,9 +1,9 @@
 """
-MAM_paper2_best.py — 論文2（Murakami et al. 2017, Sci. Rep. 7:46447 + 付録 S1）の「今のベストの設定」だけを1つにまとめたモデル（12/4）。
+MAM_basic_paper2_best.py — 論文2（Murakami et al. 2017, Sci. Rep. 7:46447 + 付録 S1）の「今のベストの設定」だけを1つにまとめたモデル（12/4）。
 
 MAM_paper2.py の CrabSwarmPaper2(**PRESETS["best"]) と同じ処理から、切り替えオプションを取り除いて読みやすくしたもの。
 乱数を引く順番も同じなので、同じ引数・同じ seed なら CrabSwarmPaper2(**PRESETS["best"]) と同じ軌跡になる
-（確かめ方はファイルの最後。研究/ で  python -m model.MAM_paper2_best）。
+（確かめ方はファイルの最後。研究/ で  python -m model.MAM_basic_paper2_best）。
 挙動の説明は 研究/検証/論文2/ベストのモデルの挙動.html にある。
 
 ■ ベストの設定（付録の文面との違いは ★ の2つ）
@@ -24,10 +24,10 @@ MAM_paper2.py の CrabSwarmPaper2(**PRESETS["best"]) と同じ処理から、切
   (6) 基本ベクトルの向きを、自分の移動と今の向きで更新（式(12)(13)）
 
 使い方
-    from model.MAM_paper2_best import CrabSwarmPaper2Best, CONDITIONS, simulate
-    m = CrabSwarmPaper2Best(seed=0, **CONDITIONS["赤"])
-    m.run(1500)
-    pol, dens, rules = simulate(1500, seed=0, **CONDITIONS["赤"])
+    from model.MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS
+    m = SoldierCrabSwarm_paper2_best(seed=0, **CONDITIONS["赤"])
+    history = m.run(1500, record_history=True)     # 位置の履歴 (1501, N, 2)
+  整列度・密度などの評価関数はこのファイルには入れていない（MAM_paper2.py の polarization2・density_paper2 を使う）。
 
 ■ 論文2 の図3 の3つの条件（CONDITIONS）
   青 P=10, α=0.1（ばらばら）／ 赤 P=40, α=0.2（一方向に進む群れ）／ 緑 P=40, α=0.5（その場にとどまる塊）
@@ -44,7 +44,7 @@ COLORS = {"青": "tab:blue", "赤": "tab:red", "緑": "tab:green"}
 ALPHA_SCALE = 2.0      # ★ α 2倍
 
 
-class CrabSwarmPaper2Best:
+class SoldierCrabSwarm_paper2_best:
     """
     論文2 のベストの設定のモデル（α 2倍・round・ω 式どおり・1個体1票）。
 
@@ -264,49 +264,11 @@ class CrabSwarmPaper2Best:
         self.theta = np.arctan2(q[:, 1], q[:, 0])
 
 
-# ======================================================================
-# 評価用の関数（MAM_paper2.py と同じ）
-# ======================================================================
-
-def polarization2(displacement):
-    """論文2の整列度：動いた個体の単位変位ベクトルの平均の長さ（0〜1）"""
-    d = displacement.astype(float)
-    n = np.linalg.norm(d, axis=1)
-    m = n > 0
-    if not m.any():
-        return 0.0
-    return float(np.linalg.norm((d[m] / n[m, None]).mean(axis=0)))
-
-
-def density_paper2(position, S):
-    """論文2の密度：周り3×3にいる個体数の平均（自分は含まない）"""
-    g = np.zeros((S, S), dtype=int)
-    g[position[:, 0], position[:, 1]] = 1
-    nb = sum(np.roll(np.roll(g, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1)) - g
-    return float(nb[position[:, 0], position[:, 1]].mean())
-
-
-def simulate(n_steps, **kwargs):
-    """
-    n_steps 回まわして、整列度・密度・ルールの割合の時系列を返す。kwargs は CrabSwarmPaper2Best の引数。
-    返り値: pol (n_steps,), dens (n_steps,), rules (n_steps, 4)
-            rules の列は 相互予期 / 追従 / 自由移動 / 留まる の割合
-    """
-    m = CrabSwarmPaper2Best(**kwargs)
-    pol, dens, rules = [], [], []
-    for _ in range(n_steps):
-        m.step()
-        pol.append(polarization2(m.last_displacement))
-        dens.append(density_paper2(m.position, m.S))
-        rules.append(m.last_rule_counts)
-    return np.array(pol), np.array(dens), np.array(rules) / m.N
-
-
 if __name__ == "__main__":
-    # MAM_paper2 の PRESETS["best"] と同じ軌跡になるかを確かめる（研究/ で  python -m model.MAM_paper2_best）
+    # MAM_paper2 の PRESETS["best"] と同じ軌跡になるかを確かめる（研究/ で  python -m model.MAM_basic_paper2_best）
     from model.MAM_paper2 import CrabSwarmPaper2, PRESETS
     for name, cond in CONDITIONS.items():
-        a = CrabSwarmPaper2Best(seed=3, **cond)
+        a = SoldierCrabSwarm_paper2_best(seed=3, **cond)
         b = CrabSwarmPaper2(seed=3, **cond, **PRESETS["best"])
         a.run(300); b.run(300)
         same = np.array_equal(a.position, b.position) and np.allclose(a.theta, b.theta)
