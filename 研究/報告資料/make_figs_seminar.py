@@ -5,11 +5,11 @@
 (2) 論文2 の α 1倍と 2倍の比較の図（sem_p2_*）
     11/30 の計画N のデータ（検証/report_data/planN（2倍）・planN_x1（1倍））から描く。モデルは回さない。
     11/30 の報告の図3b,c・図S2 は seed 0 の1本だけだった。1倍の seed 0 は外れたシード（赤の整列度 0.39、
-    10シードの平均 0.24）なので、図S2 は10シードを細い線、平均を太い線で描き、論文の値を点線で入れる。
-    図3b,c は論文と同じ形（各条件 1回分、同じ軸）で、α 1倍・round／2倍・round／1倍・floor の3種類（sem_p2_*_fig3bc1）。
+    10シードの平均 0.24）。図3b,c・図S2 は論文と同じ形（各条件 1回分、同じ軸）で、
+    α 1倍・round／2倍・round／1倍・floor の3種類（sem_p2_*_fig3bc1・sem_p2_*_figS2a1）。図S2 は図3b,c と同じ回。
     描くシードは、条件ごとに最後の整列度が10シードの中央値にいちばん近いもの。1倍・floor のデータは
     検証/report_scripts/planN_time_floor.py で作る（report_data/planN_text）。
-(3) 論文の図の切り抜き（paper_p2_fig4c・paper_p2_figS4）。make_paper_figs_1130.py と同じやり方（pymupdf）。
+(3) 論文の図の切り抜き（paper_p2_fig4c・paper_p2_figS4、paper_p2_figS2a から b を消した paper_p2_figS2a_only）。make_paper_figs_1130.py と同じやり方（pymupdf）。
 
 使い方：python make_figs_seminar.py        … 全部
         python make_figs_seminar.py data   … (2)(3) だけ（モデルを回さない）
@@ -109,22 +109,33 @@ for run, (d, lab) in RUNS3.items():
     fig.tight_layout(h_pad=1.2); save_fig(fig, f"p2_{run}_fig3bc1")
 print("  図3b,c に描いたシード", SEED3)
 
-for run in RUNS:
-    z = npz(run, "time"); meta = z["meta"]
-
-    # ---- 図S2a：相互予期（a1）・自由移動（a3）の個体数、同じ描き方。論文の青の値（63・32）を点線で
-    fig, axs = plt.subplots(2, 1, figsize=(4.0, 5.0), sharex=True)
+# ---- 図S2a：論文と同じ形（a1 相互予期・a2 追従・a3 自由移動の個体数、各条件 1回分、縦軸 0〜100）
+# 図3b,c と同じシミュレーション（同じシード SEED3）の rules（相互予期 / 追従 / 自由移動 / 留まる）を描く。3種類とも。
+for run, (d, lab) in RUNS3.items():
+    z = np.load(os.path.join(DATA, d, "time.npz"), allow_pickle=True); meta = z["meta"]
+    fig, axs = plt.subplots(2, 2, figsize=(5.0, 4.6))
+    panels = ((axs[0, 0], 0, "a1", "number of mutual anticipation"), (axs[0, 1], 1, "a2", "number of following"),
+              (axs[1, 0], 2, "a3", "number of free moving"))
     for c in ("赤", "緑", "青"):
-        ks = keys_of(meta, c)
-        for ax, r in ((axs[0], 0), (axs[1], 2)):
-            for k in ks:
-                ax.plot(z["rules"][k, :, r], color=PC[c], lw=0.4, alpha=0.3)
-            ax.plot(z["rules"][ks, :, r].mean(0), color=PC[c], lw=1.4)
-    axs[0].axhline(63, color=PC["青"], ls=":", lw=1.2); axs[1].axhline(32, color=PC["青"], ls=":", lw=1.2)
-    for ax, lab, t in ((axs[0], "number of mutual anticipation", "a1"), (axs[1], "number of free moving", "a3")):
-        ax.set_ylim(0, 102); ax.set_ylabel(lab, fontsize=10); boxed(ax)
-        ax.text(-0.2, 1.02, t, transform=ax.transAxes, fontsize=14, fontweight="bold")
-    axs[1].set_xlabel("time"); fig.tight_layout(); save_fig(fig, f"p2_{run}_figS2a")
+        k = [n for n, m in enumerate(meta) if m[0] == c and int(m[4]) == SEED3[run][c]][0]
+        for ax, r, _, _ in panels:
+            ax.plot(z["rules"][k, :, r], color=PC[c], lw=0.7)
+    for ax, r, t, ylab in panels:
+        ax.set_ylim(-3, 103); ax.set_yticks(range(0, 101, 20)); ax.set_xlim(-40, 1540); ax.set_xticks([0, 500, 1000, 1500])
+        ax.set_xlabel("time", fontsize=10); ax.set_ylabel(ylab, fontsize=8.5); ax.tick_params(axis="y", labelrotation=90, labelsize=9)
+        ax.tick_params(axis="x", labelsize=9); boxed(ax)
+        ax.text(-0.02, 1.04, t, transform=ax.transAxes, fontsize=15, fontweight="bold")
+    axs[1, 1].axis("off"); sd = SEED3[run]
+    axs[1, 1].text(0.02, 0.6, "\n".join([lab, f"seed　赤 {sd['赤']}・緑 {sd['緑']}・青 {sd['青']}", "（図3b,c と同じ回）"]), fontsize=12,
+                   color="#262626", va="center", linespacing=1.7)
+    fig.tight_layout(); save_fig(fig, f"p2_{run}_figS2a1")
+
+# 論文の図S2a の切り抜き（make_paper_figs_1130.py の paper_p2_figS2a）から、右下の b（2体、図S2b のスライドで使う）を白で消す
+_im = Image.open(os.path.join(OUT, "paper_p2_figS2a.png")).convert("RGB")
+_w, _h = _im.size
+_im.paste((255, 255, 255), (int(_w * 0.49), int(_h * 0.555), _w, _h))
+_im = _im.crop((0, int(_h * 0.07), _w, _h))                  # 上の余白を詰める
+_im.save(os.path.join(OUT, "paper_p2_figS2a_only.png")); print("saved paper p2_figS2a_only")
 
 
 # ---- 図3b,c の値：整列度・密度（t=1000〜1500、10シードの平均と 95% 信頼区間）と、赤がそろう時刻
