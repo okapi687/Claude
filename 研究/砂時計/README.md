@@ -10,7 +10,7 @@
 | `model/hourglass_paper1.py` | **論文1版**：論文1 の今の一番よい版（CrabBestPaper1）＋砂時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
 | `model/hourglass_paper2.py` | **論文2版**：論文2 のベストの設定（CrabBestPaper2）＋砂時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
 | `paper/` | 参考にする元論文：`1_robustSwarmOfSoldierCrabs.pdf`（論文1）、`2_emergenceOfACoherentAndCohesiveSwarm.pdf`・`2_Appendix.pdf`（論文2、`研究/paper/` からのコピー）、`3_crabsHourglass.pdf`（論文3）。`論文1の図/` は PDF から取り出した論文1 の図16〜19 |
-| `検証/` | 検証のメモ。`00_論文の砂時計.md`（論文に書いてあること・決めたこと）、`01`〜`10`（日付順の検証） |
+| `検証/` | 検証のメモ。`00_論文の砂時計.md`（論文に書いてあること・決めたこと）、`01`〜`11`（日付順の検証） |
 | `scripts/` | 計算と図を作るスクリプト（どれも `研究/砂時計/` で `py -3.14 scripts/<名前>.py`） |
 | `data/`・`fig/` | スクリプトの結果と図 |
 | `old/` | 12/3〜12/6 に使っていた `crab_best.py`（論文2版のもと）・`hourglass_B.py`。今は `model/hourglass_paper2.py` に同じ内容がある。比べるために残している |
@@ -30,5 +30,6 @@
 | `08_RM2の組み合わせ.md` | 砂16 | R_M=2 に P=30・α=0.5 を組み合わせた。大きくは変わらず、砂12 には R_M=2・α=0.5 を使う（12/7） | `plan16_combine.py` |
 | `09_不規則さの理由.md` | 砂17 | 往復が不規則なのは「塊で端に詰まる時期」と「分かれて行き来する時期」の入れ替わり。式(10a) を N_W に入ったときだけ引く once を足した（12/7） | `plan17_irregular.py` |
 | `10_onceで周期を戻す.md` | 砂18 | once で R_M=3・α=0.4 に戻しても、規則的なまま往復は遅くならない（遅くすると端で詰まる）。砂12 には random・R_M=2・α=0.5 を使う（12/7） | `plan18_once.py` |
+| `11_群れの大きさ.md` | 砂12 | N=1〜40 を論文3 と同じ測り方で比べた。群れが大きいほど規則的、は出ない。1 匹でも往復する（12/7） | `plan12_group_size.py` |
 
 12/5 までのメモに出てくる `crab_best.py`・`hourglass_B.py`・`CrabHourglassB` は今は `old/` にあり、同じものが `model/hourglass_paper2.py`（`CrabBestPaper2`・`CrabHourglassPaper2`）にある。`fig/paper1_original_*` は `paper/論文1の図/` に移した。
