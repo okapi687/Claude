@@ -5,7 +5,10 @@
 (2) 論文2 の α 1倍と 2倍の比較の図（sem_p2_*）
     11/30 の計画N のデータ（検証/report_data/planN（2倍）・planN_x1（1倍））から描く。モデルは回さない。
     11/30 の報告の図3b,c・図S2 は seed 0 の1本だけだった。1倍の seed 0 は外れたシード（赤の整列度 0.39、
-    10シードの平均 0.24）なので、ここでは10シードを細い線、平均を太い線で描き、論文の値を点線で入れる。
+    10シードの平均 0.24）なので、図S2 は10シードを細い線、平均を太い線で描き、論文の値を点線で入れる。
+    図3b,c は論文と同じ形（各条件 1回分、同じ軸）で、α 1倍・round／2倍・round／1倍・floor の3種類（sem_p2_*_fig3bc1）。
+    描くシードは、条件ごとに最後の整列度が10シードの中央値にいちばん近いもの。1倍・floor のデータは
+    検証/report_scripts/planN_time_floor.py で作る（report_data/planN_text）。
 (3) 論文の図の切り抜き（paper_p2_fig4c・paper_p2_figS4）。make_paper_figs_1130.py と同じやり方（pymupdf）。
 
 使い方：python make_figs_seminar.py        … 全部
@@ -35,6 +38,7 @@ plt.rcParams.update({"axes.edgecolor": "#888888", "axes.labelcolor": "#323232", 
 C1, C2, CP = "#1B587C", "#B85A08", "#9A9A9A"          # α 1倍・α 2倍・論文（スライドの色と同じ）
 PC = {"青": "#1f3fff", "赤": "#e02020", "緑": "#62c32b"}   # 論文2 の図3 の線の色
 RUNS = {"x1": "planN_x1", "x2": "planN"}
+CF = "#6B8E23"                                         # α 1倍・floor（図3b,c の値の図だけ）
 PAPER3B = {"赤": 0.93, "緑": 0.35, "青": 0.2}             # 論文 図3b（t=1000〜1500 の目安）
 PAPER3C = {"赤": 4.0, "緑": 3.2, "青": 0.65}              # 論文 図3c
 
@@ -65,7 +69,8 @@ if not ONLY_DATA:
 
 # ================================================================ (2) 論文2 の α 1倍と 2倍
 def npz(run, kind):
-    return np.load(os.path.join(DATA, RUNS[run], f"{kind}.npz"), allow_pickle=True)
+    d = {"f1": "planN_text"}.get(run) or RUNS[run]     # f1 = α 1倍・floor（time.npz だけ）
+    return np.load(os.path.join(DATA, d, f"{kind}.npz"), allow_pickle=True)
 
 
 def boxed(ax):
@@ -77,24 +82,35 @@ def keys_of(meta, c):
     return [n for n, m in enumerate(meta) if m[0] == c]
 
 
-# ---- 図3b,c：10シード（細い線）と平均（太い線）、論文の値（点線）
+# ---- 図3b,c：論文と同じ形（1回分の線、b 0〜1、c 0〜5、軸の名前も同じ）
+# 論文の図3b,c は各条件 1回分の線。ここでも1本ずつ描く。どのシードを描くかは、条件ごとに
+# t=1000〜1500 の整列度が 10シードの中央値にいちばん近いシード（外れたシードを描かないため）。
+# 3種類：α 1倍・round（planN_x1）、α 2倍・round（planN）、α 1倍・floor（planN_text、planN_time_floor.py）
+RUNS3 = {"x1": ("planN_x1", "α 1倍・round"), "x2": ("planN", "α 2倍・round"), "f1": ("planN_text", "α 1倍・floor")}
+SEED3 = {}
+for run, (d, lab) in RUNS3.items():
+    z = np.load(os.path.join(DATA, d, "time.npz"), allow_pickle=True); meta = z["meta"]
+    fig, axs = plt.subplots(2, 1, figsize=(4.6, 5.6))
+    SEED3[run] = {}
+    for c in ("赤", "緑", "青"):
+        ks = keys_of(meta, c); lp = z["pol"][ks][:, 1000:].mean(1)
+        k = ks[int(np.argmin(np.abs(lp - np.median(lp))))]; SEED3[run][c] = int(meta[k][4])
+        for ax, key in ((axs[0], "pol"), (axs[1], "dens")):
+            ax.plot(z[key][k], color=PC[c], lw=0.8)
+    axs[0].set_ylim(-0.02, 1.02); axs[0].set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    top = 5 if axs[1].get_ylim()[1] <= 5.2 else 6          # 論文は 0〜5。floor は密度が 5 を超えるので 0〜6
+    axs[1].set_ylim(-0.1, top + 0.2); axs[1].set_yticks(range(top + 1))
+    for ax, t in ((axs[0], "b"), (axs[1], "c")):
+        ax.set_xlim(-40, 1540); ax.set_xticks([0, 500, 1000, 1500]); ax.set_xlabel("time")
+        ax.tick_params(axis="y", labelrotation=90); boxed(ax)
+        ax.text(-0.13, 1.03, t, transform=ax.transAxes, fontsize=16, fontweight="bold")
+    s = SEED3[run]
+    axs[0].set_title(f"seed　赤 {s['赤']}・緑 {s['緑']}・青 {s['青']}", fontsize=13, color="#262626", loc="right")
+    fig.tight_layout(h_pad=1.2); save_fig(fig, f"p2_{run}_fig3bc1")
+print("  図3b,c に描いたシード", SEED3)
+
 for run in RUNS:
     z = npz(run, "time"); meta = z["meta"]
-    fig, axs = plt.subplots(2, 1, figsize=(4.2, 5.0), sharex=True)
-    for c in ("赤", "緑", "青"):
-        ks = keys_of(meta, c)
-        for ax, key, ref in ((axs[0], "pol", PAPER3B), (axs[1], "dens", PAPER3C)):
-            for k in ks:
-                ax.plot(z[key][k], color=PC[c], lw=0.4, alpha=0.3)
-            ax.plot(z[key][ks].mean(0), color=PC[c], lw=1.6)
-            ax.axhline(ref[c], color=PC[c], ls=":", lw=1.2)
-    axs[0].set_ylim(0, 1.0); axs[0].set_ylabel("polarity（整列度）")
-    axs[1].set_ylim(0, 5); axs[1].set_ylabel("number of neighbors（密度）"); axs[1].set_xlabel("time")
-    axs[0].text(-0.2, 1.02, "b", transform=axs[0].transAxes, fontsize=16, fontweight="bold")
-    axs[1].text(-0.2, 1.02, "c", transform=axs[1].transAxes, fontsize=16, fontweight="bold")
-    for ax in axs:
-        boxed(ax)
-    fig.tight_layout(); save_fig(fig, f"p2_{run}_fig3bc")
 
     # ---- 図S2a：相互予期（a1）・自由移動（a3）の個体数、同じ描き方。論文の青の値（63・32）を点線で
     fig, axs = plt.subplots(2, 1, figsize=(4.0, 5.0), sharex=True)
@@ -131,35 +147,39 @@ def ci(a):
     return 1.96 * a.std(ddof=1) / np.sqrt(len(a))
 
 
-fig, axs = plt.subplots(1, 3, figsize=(12.5, 3.6), gridspec_kw=dict(width_ratios=[1, 1, 0.75]))
-x = np.arange(3); w = 0.27
+fig, axs = plt.subplots(1, 3, figsize=(12.5, 3.6), gridspec_kw=dict(width_ratios=[1, 1, 0.8]))
+x = np.arange(3); w = 0.2
 for ax, key, ref, ttl, ylab in ((axs[0], "pol", PAPER3B, "図3b：整列度", "整列度"),
                                 (axs[1], "dens", PAPER3C, "図3c：密度", "密度（周り 3×3 の個体数）")):
-    L1, L2 = late("x1", key), late("x2", key)
     cs = ("青", "赤", "緑")
-    ax.bar(x - w, [L1[c].mean() for c in cs], w, yerr=[ci(L1[c]) for c in cs], color=C1, capsize=3, label="α 1倍")
-    ax.bar(x, [L2[c].mean() for c in cs], w, yerr=[ci(L2[c]) for c in cs], color=C2, capsize=3, label="α 2倍")
-    ax.bar(x + w, [ref[c] for c in cs], w, color="white", edgecolor=CP, hatch="///", label="論文")
+    for dx, run, col, lab in ((-1.5 * w, "x1", C1, "α 1倍・round"), (-0.5 * w, "x2", C2, "α 2倍・round"), (0.5 * w, "f1", CF, "α 1倍・floor")):
+        L = late(run, key)
+        ax.bar(x + dx, [L[c].mean() for c in cs], w, yerr=[ci(L[c]) for c in cs], color=col, capsize=2, label=lab)
+        for i, c in enumerate(cs):
+            ax.text(i + dx, L[c].mean() + ci(L[c]) + (0.015 if key == "pol" else 0.07), f"{L[c].mean():.2f}", ha="center", fontsize=7.5)
+    ax.bar(x + 1.5 * w, [ref[c] for c in cs], w, color="white", edgecolor=CP, hatch="///", label="論文")
     for i, c in enumerate(cs):
-        for dx, v, e in ((-w, L1[c].mean(), ci(L1[c])), (0, L2[c].mean(), ci(L2[c])), (w, ref[c], 0)):
-            ax.text(i + dx, v + e + (0.015 if key == "pol" else 0.07), f"{v:.2f}", ha="center", fontsize=8.5)
+        ax.text(i + 1.5 * w, ref[c] + (0.015 if key == "pol" else 0.07), f"{ref[c]:.2f}", ha="center", fontsize=7.5)
     ax.set_xticks(x); ax.set_xticklabels(["青 P10 α0.1", "赤 P40 α0.2", "緑 P40 α0.5"])
     for t, c in zip(ax.get_xticklabels(), cs):
         t.set_color(PC[c])
     ax.set_title(ttl, fontsize=13, fontweight="bold"); ax.set_ylabel(ylab)
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
-axs[0].set_ylim(0, 1.05); axs[1].set_ylim(0, 5.2); axs[0].legend(fontsize=9, loc="upper right")
-T1, T2 = align_time("x1"), align_time("x2")
+axs[0].set_ylim(0, 1.08); axs[1].set_ylim(0, 5.5)
+h, l = axs[0].get_legend_handles_labels()
+fig.legend(h, l, loc="lower center", ncol=4, fontsize=10, frameon=False, bbox_to_anchor=(0.36, -0.07))
+T1, T2, TF = align_time("x1"), align_time("x2"), align_time("f1")
 rng = np.random.default_rng(0)
-for i, (T, col) in enumerate(((T1, C1), (T2, C2))):
+for i, (T, col) in enumerate(((T1, C1), (T2, C2), (TF, CF))):
     axs[2].scatter(i + rng.uniform(-0.12, 0.12, len(T)), T, color=col, s=26, zorder=3)
     axs[2].plot([i - 0.25, i + 0.25], [np.nanmedian(T)] * 2, color="black", lw=2)
-axs[2].axhline(600, color=CP, ls=":", lw=1.5); axs[2].text(1.45, 610, "論文 約600", ha="right", fontsize=9, color="#555555")
-axs[2].set_xticks([0, 1]); axs[2].set_xticklabels(["α 1倍（参考）", "α 2倍"]); axs[2].set_xlim(-0.5, 1.5)
+axs[2].axhline(600, color=CP, ls=":", lw=1.5); axs[2].text(2.45, 610, "論文 約600", ha="right", fontsize=9, color="#555555")
+axs[2].set_xticks([0, 1, 2]); axs[2].set_xticklabels(["1倍・round", "2倍・round", "1倍・floor"], fontsize=10)
+axs[2].set_xlim(-0.5, 2.5)
 axs[2].set_ylabel("time step"); axs[2].set_title("赤がそろう時刻（黒線＝中央値）", fontsize=13, fontweight="bold")
 axs[2].spines["top"].set_visible(False); axs[2].spines["right"].set_visible(False)
 fig.tight_layout(); save_fig(fig, "p2_values")
-print("  赤がそろう時刻 1倍", np.sort(T1), " 2倍", np.sort(T2))
+print("  赤がそろう時刻 1倍", np.sort(T1), " 2倍", np.sort(T2), " floor", np.sort(TF))
 
 
 # ---- 図4c：2体の加速の力（論文と同じ軸：横 相対的な向き、縦 前後の距離。色の幅は論文と同じ ±3）
