@@ -9,7 +9,7 @@
 - 論文に書いてある砂時計の性質は `検証/00_論文の砂時計.md` にまとめてある。作業の前に読む。参考にする元論文は `paper/` に置く。
 - モデルは**論文1版と論文2版の2つ**（12/6 にまとめ直した）。どちらも1ファイルに、もとにする相互予期モデル・砂時計・測る関数が入っている。
 - **12/7 から、砂時計は論文2版で完成させる**（ユーザーの判断：論文1 の MAM モデルが今はまだ不十分）。論文1版は今後は進めない（ファイルと結果は残す。書き換えない）。論文1 の図18・19 は、このフォルダでだけ論文2版の検証に使ってよい。
-  - **論文2版** `model/hourglass_paper2.py`：もとは論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の `SoldierCrabSwarm_paper2_best` を import して使う。12/7 までは中にコピー `CrabBestPaper2` があった。α 2倍・round・ω 式どおり・1個体1票。`CrabSwarmPaper2(**PRESETS["best"])` と同じ軌跡）。砂時計は `CrabHourglassPaper2`（B の読み方：壁の近くの個体は式(13) の v_u の代わりに接線を使う）。b と b+π の選び方は `wall_dir`（random・weighted・nearest・neighbor・once・none。once は 12/7 の砂22）。12/3 にユーザーが「論文1 より論文の図によく合っているので論文2 をもとにする」と決めて作った版
+  - **論文2版** `model/hourglass_paper2.py`：もとは論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の `SoldierCrabSwarm_paper2_best` を import して使う。12/7 までは中にコピー `CrabBestPaper2` があった。α 2倍・round・ω 式どおり・1個体1票。`CrabSwarmPaper2(**PRESETS["best"])` と同じ軌跡）。砂時計は `CrabHourglassPaper2`（B の読み方：壁の近くの個体は式(13) の v_u の代わりに接線を使う。`wall_mode="A"` で式(13) のあとに θ を接線に上書きする A の読み方、12/8 の砂23）。b と b+π の選び方は `wall_dir`（random・weighted・nearest・neighbor・once・none。once は 12/7 の砂22）。12/3 にユーザーが「論文1 より論文の図によく合っているので論文2 をもとにする」と決めて作った版
   - **論文1版** `model/hourglass_paper1.py`：もとは論文1 の今の一番よい版（`CrabBestPaper1`。round・移動で速度一致・人気度は遷移の本数。`CrabSwarmPaper1(**BEST)` と同じ軌跡）。砂時計は `CrabHourglassPaper1`（文面の順番どおり、移動 → 式(10a)(10b) → 速度一致）。速度一致は `vm_source`（disp・theta）、式(10a) は `wall_dir`（random・nearest・once・none）。12/6 にユーザーの了解を得て作った。12/7 から進めていない
   - 容器の既定は論文1 の図18 に合わせた 30×15・N=40（12/6）。`py -3.14 model/hourglass_paper1.py`・`py -3.14 model/hourglass_paper2.py` で、元のモデルと同じ軌跡かを確かめられる
   - 流れ図どおりのサイト中心の相互予期（計画R）は、先生に確認中の候補なので入れていない。

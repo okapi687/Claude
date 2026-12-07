@@ -19,9 +19,11 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
     → 自由移動（式(11)） → 基本ベクトルを自分の移動で更新（式(12)(13)、q = V_u + ω·v_u）
   論文2 の図3 の3つの条件（CONDITIONS）：青 P=10, α=0.1 ／ 赤 P=40, α=0.2 ／ 緑 P=40, α=0.5
 
-■ 砂時計（CrabHourglassPaper2）：B の読み方
+■ 砂時計（CrabHourglassPaper2）：B の読み方（既定）と A の読み方（wall_mode="A"、12/7 の砂23）
   論文1 の式(10a)(10b) は「θ を壁の接線の向きにしてから速度一致」だが、論文2 のモデルには速度一致がないので、
-  壁の近くの個体は式(13) の v_u の代わりに接線の単位ベクトルを使う（q = V_u + ω·接線）。
+  B：壁の近くの個体は式(13) の v_u の代わりに接線の単位ベクトルを使う（q = V_u + ω·接線）。
+  A：全員を式(13) で更新したあと、壁の近くの個体の θ を b か b+π に上書きする（式(10a) の「θ = Rd{b, b+π}」をそのまま θ に入れる）。
+     weighted・nearest で比べる「今の向き」は、式(13) で更新したあとの θ。
   論文の記述と実装の対応
   - 「w(x,y)=1 なら壁。個体は w=0 のサイトにしか入れない」
       → 壁のサイトは occupancy を -2 にしておく。相互予期・追従・自由移動はどれも「空き（-1）」のサイトにしか動かない
@@ -89,6 +91,9 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         なるように回して容器の真ん中に置く（「群れができたところから」始める。論文にはない手順）
     settle : int or None            群れを作るステップ数。None なら enclosure 300、swarm 1000
     R_M : int, default 3            wall_dir="neighbor" で平均を取る近傍の半径（論文1 の速度一致近傍 N_M と同じ既定値）
+    wall_mode : {"B", "A"}, default "B"
+        式(10a)(10b) を式(13) とどう組み合わせるか。"B" は式(13) の v_u の代わりに接線を使う（12/3〜）。
+        "A" は式(13) のあとで θ を b か b+π に上書きする（12/7、砂23）
 
     Attributes（SoldierCrabSwarm_paper2_best に加えて）
     wall : (S, S) bool              壁のサイト
@@ -97,9 +102,13 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
     """
 
     def __init__(self, N=40, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
-                 arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3):
+                 arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3,
+                 wall_mode="B"):
         if wall_dir not in ("random", "weighted", "nearest", "neighbor", "once", "none"):
             raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "once" / "none" のどれか（指定値: {wall_dir!r}）')
+        if wall_mode not in ("A", "B"):
+            raise ValueError(f'wall_mode は "A" / "B" のどちらか（指定値: {wall_mode!r}）')
+        self.wall_mode = wall_mode
         if init not in ("random", "enclosure", "swarm"):
             raise ValueError(f'init は "random" / "enclosure" / "swarm" のどれか（指定値: {init!r}）')
         if settle is None:
@@ -222,9 +231,10 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
 
     def _update_principal_vector(self):
         """
-        式(12)(13) に式(10a)(10b) を混ぜたもの（B の読み方）。
+        式(12)(13) と式(10a)(10b)。
           壁から遠い個体：q = V_u + ω·v_u(k,t;0)（SoldierCrabSwarm_paper2_best と同じ）
-          N_W に壁がある個体：q = V_u + ω·t、t は b か b+π の向きの単位ベクトル
+          N_W に壁がある個体：B なら q = V_u + ω·t（t は b か b+π の向きの単位ベクトル）、
+                              A なら q = V_u + ω·v_u で更新したあと θ = b か b+π
         """
         R = self.R_M
         d = self.last_displacement.astype(float)
@@ -238,6 +248,12 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         ok = pn > 0
         spv[ok] = self._pv_int[ok] / pn[ok, None]
 
+        if self.wall_mode == "A":
+            q0 = u + self.omega * spv                                                # 式(13) で全員を更新
+            theta_new = np.arctan2(q0[:, 1], q0[:, 0])
+            ref = np.stack([np.cos(theta_new), np.sin(theta_new)], axis=1)          # 比べる「今の向き」
+        else:
+            ref = spv.copy()
         was_near = self.near_wall.copy()
         self.near_wall[:] = False
         for k in (range(self.N) if self.wall_dir != "none" else ()):
@@ -252,7 +268,7 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
                     self.wall_sense[k] = self.rng.integers(2)
                 th = b + np.pi * self.wall_sense[k]
             else:
-                cur = np.arctan2(spv[k, 1], spv[k, 0])                               # 今の基本ベクトルの向き
+                cur = np.arctan2(ref[k, 1], ref[k, 0])                               # 今の基本ベクトルの向き
                 if self.wall_dir == "neighbor":
                     # 近傍 N_M（半径 R_M の正方形、自分を含む）にいる個体の移動の単位ベクトルの平均
                     x, y = int(self.position[k, 0]), int(self.position[k, 1])
@@ -270,8 +286,12 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
             spv[k] = (np.cos(th), np.sin(th))
             self.near_wall[k] = True
 
-        q = u + self.omega * spv
-        self.theta = np.arctan2(q[:, 1], q[:, 0])
+        if self.wall_mode == "A":
+            th_w = np.arctan2(spv[:, 1], spv[:, 0])
+            self.theta = np.where(self.near_wall, th_w, theta_new)                   # 式(10a)：θ を上書き
+        else:
+            q = u + self.omega * spv
+            self.theta = np.arctan2(q[:, 1], q[:, 0])
 
 
 def region_counts(position, x0, x1):
@@ -333,6 +353,10 @@ if __name__ == "__main__":
         same = np.array_equal(a.position, b.position) and np.allclose(a.theta, b.theta)
         ok_all &= same
         print(f"砂時計 {kw}: CrabHourglassB と同じ = {same}")
+    m = CrabHourglassPaper2(seed=1, wall_dir="random", wall_mode="A", **CONDITIONS["緑"])
+    m.run(300)
+    nw = m.near_wall
+    print(f"A（緑）: 300 ステップ動いた（壁の近くの個体 {int(nw.sum())}）")
     m = CrabHourglassPaper2(seed=1, wall_dir="once", **CONDITIONS["緑"])
     m.run(300)
     print(f"once（緑）: 300 ステップ動いた（壁の近くの個体 {int(m.near_wall.sum())}）")
