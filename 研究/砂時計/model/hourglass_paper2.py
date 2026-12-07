@@ -35,6 +35,8 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
       "nearest"  : 今の基本ベクトルの向きに近いほうを必ず選ぶ
       "neighbor" : 近く（論文1 の速度一致近傍と同じ半径 R_M の正方形、自分を含む）の個体の直前の移動の平均の向きに
                    近いほうを選ぶ（12/5。論文1 の「そのあと速度一致」で近くとそろう役を、選び方に入れたもの）
+      "once"     : N_W に入ったステップで 1/2 ずつ決めて、N_W にいる間は同じほう（b か b+π）を使う
+                   （12/7、砂22。論文1版の once と同じ。式(10a) の Rd をいつ引くかは文面に書いていない）
       "none"     : 比べる用。壁の接線を使わない（壁は入れないだけ）
   論文に書いていないので仮に決めた値（どれも引数で変えられる）
   - 容器：長さ arena_len=30・幅 arena_w=15、N=40（12/6 に論文1 の図18・19 に合わせた。12/5 までは 90×15・N=60）
@@ -73,10 +75,11 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
     arena_len : int, default 30     容器の中の長さ（x 方向、両端の半円を含む。12/5 までの既定は 90）
     arena_w : int, default 15       容器の中の幅（y 方向）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
-    wall_dir : {"random", "weighted", "nearest", "neighbor", "none"}, default "random"
+    wall_dir : {"random", "weighted", "nearest", "neighbor", "once", "none"}, default "random"
         b と b+π のどちらを選ぶか。"random" は式(10a) の文面どおり毎ステップ 1/2 ずつ、
         "weighted" は今の向きに近いほうが選ばれやすいランダム、"nearest" は近いほうを必ず選ぶ、
         "neighbor" は近く（半径 R_M の正方形、自分を含む）の個体の移動の平均の向きに近いほうを選ぶ。
+        "once" は N_W に入ったステップで 1/2 ずつ決めて、N_W にいる間は同じほう（b か b+π）を使う（12/7）。
         "none" は比べるための版で、壁の接線を使わない（壁は入れないだけ。式(10a)(10b) なし）
     init : {"random", "enclosure"}, default "random"
         初期配置。"random" は容器の中にランダム。"enclosure" は容器の真ん中の円い囲い（直径＝容器の幅）の中に
@@ -95,8 +98,8 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
 
     def __init__(self, N=40, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
                  arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3):
-        if wall_dir not in ("random", "weighted", "nearest", "neighbor", "none"):
-            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "none" のどれか（指定値: {wall_dir!r}）')
+        if wall_dir not in ("random", "weighted", "nearest", "neighbor", "once", "none"):
+            raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "once" / "none" のどれか（指定値: {wall_dir!r}）')
         if init not in ("random", "enclosure", "swarm"):
             raise ValueError(f'init は "random" / "enclosure" / "swarm" のどれか（指定値: {init!r}）')
         if settle is None:
@@ -137,6 +140,7 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         self.occupancy[self.position[:, 0], self.position[:, 1]] = np.arange(N)
         self.w_ma = np.zeros((S, S), dtype=int)
         self.near_wall = np.zeros(N, dtype=bool)
+        self.wall_sense = np.zeros(N, dtype=int)                 # wall_dir="once"：0 なら b、1 なら b+π
         self._set_walls(wall0, tw0)
 
         if init == "enclosure":
@@ -234,6 +238,7 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         ok = pn > 0
         spv[ok] = self._pv_int[ok] / pn[ok, None]
 
+        was_near = self.near_wall.copy()
         self.near_wall[:] = False
         for k in (range(self.N) if self.wall_dir != "none" else ()):
             angs = self._nearest_tangents.get((int(self.position[k, 0]), int(self.position[k, 1])))
@@ -242,6 +247,10 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
             b = angs[self.rng.integers(len(angs))] if len(angs) > 1 else angs[0]      # 式(10b)
             if self.wall_dir == "random":                                            # 式(10a)
                 th = b + np.pi * self.rng.integers(2)
+            elif self.wall_dir == "once":                                            # N_W に入ったときだけ引く
+                if not was_near[k]:
+                    self.wall_sense[k] = self.rng.integers(2)
+                th = b + np.pi * self.wall_sense[k]
             else:
                 cur = np.arctan2(spv[k, 1], spv[k, 0])                               # 今の基本ベクトルの向き
                 if self.wall_dir == "neighbor":
@@ -324,4 +333,7 @@ if __name__ == "__main__":
         same = np.array_equal(a.position, b.position) and np.allclose(a.theta, b.theta)
         ok_all &= same
         print(f"砂時計 {kw}: CrabHourglassB と同じ = {same}")
+    m = CrabHourglassPaper2(seed=1, wall_dir="once", **CONDITIONS["緑"])
+    m.run(300)
+    print(f"once（緑）: 300 ステップ動いた（壁の近くの個体 {int(m.near_wall.sum())}）")
     print("すべて同じ" if ok_all else "違うものがある")
