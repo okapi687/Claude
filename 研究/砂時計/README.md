@@ -1,14 +1,14 @@
 # 砂時計（論文1 の Hourglass Condition）
 
-論文1 の (d) Hourglass Condition（式(10a)(10b)、図16〜19）を実装して、論文3（カニ時計）・論文1 の図と比べて検証するフォルダ。決まりは `CLAUDE.md`、計画（これまでの計画と今後の計画）は `計画.md`、作業の記録は `開発メモ.md`。新しい作業は `計画.md` に計画を書いてから実行する（12/6 に決めた）。
+論文1 の (d) Hourglass Condition（式(10a)(10b)、図16〜19）を実装して、論文3（カニ時計）・論文1 の図と比べて検証するフォルダ。決まりは `CLAUDE.md`、計画（これまでの計画と今後の計画）は `計画.md`、作業の記録は `開発メモ.md`。新しい作業は `計画.md` に計画を書いてから実行する（12/6 に決めた）。12/7 から、砂時計は論文2版で完成させる（論文1版は進めない）。
 
 ## フォルダの中身（12/6 に整理した）
 
 | 場所 | 中身 |
 |---|---|
 | `計画.md` | これまでの計画（砂1〜砂9）と今後の計画（砂10〜）。目標・一覧・計画ごとの目的・やったこと・結果 |
-| `model/hourglass_paper1.py` | **論文1版**：論文1 の今の一番よい版（CrabBestPaper1）＋砂時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
-| `model/hourglass_paper2.py` | **論文2版**：論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best を import、12/7 から）＋砂時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
+| `model/hourglass_paper1.py` | **論文1版**（12/7 から進めていない）：論文1 の今の一番よい版（CrabBestPaper1）＋砂時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
+| `model/hourglass_paper2.py` | **論文2版**（12/7 から、これで完成させる。計画は `計画.md` の砂21〜）：論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best を import、12/7 から）＋砂時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
 | `paper/` | 参考にする元論文：`1_robustSwarmOfSoldierCrabs.pdf`（論文1）、`2_emergenceOfACoherentAndCohesiveSwarm.pdf`・`2_Appendix.pdf`（論文2、`研究/paper/` からのコピー）、`3_crabsHourglass.pdf`（論文3）。`論文1の図/` は PDF から取り出した論文1 の図16〜19 |
 | `検証/` | 検証のメモ。`00_論文の砂時計.md`（論文に書いてあること・決めたこと）、`01`〜`05`（テーマごとの検証。12/7 に 18 個のメモを 6 個にまとめた） |
 | `scripts/` | 計算と図を作るスクリプト（どれも `研究/砂時計/` で `py -3.14 scripts/<名前>.py`） |
