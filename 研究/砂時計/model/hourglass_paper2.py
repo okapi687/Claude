@@ -13,7 +13,8 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
   取り出したもの。付録の文面と違うのは2つだけ（先生の答え（11/24）：論文に合うならそれで進めてよい）
     - ξ の範囲を [-2απ, 2απ] にする（α 2倍。論文2 p.4「α=0.5 でほぼ全方向」に合わせた読み方。付録の式(3)は [-απ, απ]）
     - Int を四捨五入（round）にする。文面（X ≤ x < X+1）は floor だが、floor だと遷移が平均 (−0.5, −0.5) ずれる
-  流れ図どおりのサイト中心の相互予期（計画R）は、先生に確認中の候補なので入れていない。
+  流れ図どおりのサイト中心の相互予期（計画R）は、先生に確認中の候補なので既定には入れていない。
+  12/8（砂30）に、砂時計のほうにだけ update="flow" で選べるようにした（下の「更新の順番」）。
   1ステップの流れ（付録の式(1)〜(13)。速度一致はない）
     可能的遷移（式(1)〜(3)） → 人気度（式(4)(5)、1個体1サイト1票） → 相互予期（式(6)〜(9)） → 追従（式(10)）
     → 自由移動（式(11)） → 基本ベクトルを自分の移動で更新（式(12)(13)、q = V_u + ω·v_u）
@@ -44,6 +45,15 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
   - 容器：長さ arena_len=30・幅 arena_w=15、N=40（12/6 に論文1 の図18・19 に合わせた。12/5 までは 90×15・N=60）
   - R_W=2、初期配置は容器の中にランダム（init="random"）。"enclosure"（真ん中の囲いで群れを作ってから放す）、
     "swarm"（トーラスで作った群れを容器の真ん中に移す）もある
+  更新の順番（update、12/8 の砂30）
+    "seq"  : 既定。もとにするモデルと同じ（ランダムな順に1体ずつ、自分の遷移先で一番人気のサイトへ）
+    "flow" : 論文2 本文の図2（流れ図）どおり。`研究/検証/report_scripts/planR_flowchart.py` の Flow の
+             ma_mode="site"・follow_mode="site"・free_mode="vector"（site_tie・ma_pick は "angle"）と同じ処理を写したもの。
+             相互予期：まだ取られていない空きサイトのうち人気度（ステップの最初に数えたもの）が一番高いサイトに、
+               そこへの遷移の向きが基本ベクトルに一番近い個体が入る（同じ人気度のサイトは、その角度が小さいサイトから）。
+               人気度 ≥ c のサイトがなくなるまでくり返す（「人気度が1より大きいサイトはあるか？」のループ）
+             追従：wanderer が空けたサイトごとに、そこへ遷移を向けている個体からランダムに1体
+             自由移動：空いているサイトへの遷移の中から1本をランダムに選ぶ
   場はトーラスではない。容器のまわりに L より厚い壁を置くので、遷移が場の端をまたぐことはない。
 
 使い方
@@ -52,6 +62,8 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
     m = CrabHourglassPaper2(seed=0, wall_dir="neighbor", **CONDITIONS["赤"])
     hist = m.run(2000, record_history=True)
 """
+import collections
+import heapq
 import sys
 from pathlib import Path
 
@@ -94,6 +106,8 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
     wall_mode : {"B", "A"}, default "B"
         式(10a)(10b) を式(13) とどう組み合わせるか。"B" は式(13) の v_u の代わりに接線を使う（12/3〜）。
         "A" は式(13) のあとで θ を b か b+π に上書きする（12/7、砂23）
+    update : {"seq", "flow"}, default "seq"
+        更新の順番。"seq" はもとにするモデルと同じ。"flow" は論文2 の流れ図どおり（12/8、砂30。モジュールの説明を参照）
 
     Attributes（SoldierCrabSwarm_paper2_best に加えて）
     wall : (S, S) bool              壁のサイト
@@ -103,7 +117,10 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
 
     def __init__(self, N=40, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
                  arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3,
-                 wall_mode="B"):
+                 wall_mode="B", update="seq"):
+        if update not in ("seq", "flow"):
+            raise ValueError(f'update は "seq" / "flow" のどちらか（指定値: {update!r}）')
+        self.update = update
         if wall_dir not in ("random", "weighted", "nearest", "neighbor", "once", "none"):
             raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "once" / "none" のどれか（指定値: {wall_dir!r}）')
         if wall_mode not in ("A", "B"):
@@ -229,6 +246,11 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
             if angs:
                 self._nearest_tangents[(x, y)] = np.array(angs)
 
+    def _move_all(self):
+        if self.update == "flow":
+            return move_all_flow(self)
+        return super()._move_all()
+
     def _update_principal_vector(self):
         """
         式(12)(13) と式(10a)(10b)。
@@ -292,6 +314,108 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         else:
             q = u + self.omega * spv
             self.theta = np.arctan2(q[:, 1], q[:, 0])
+
+
+def move_all_flow(self):
+    """
+    update="flow"（12/8、砂30）：論文2 の流れ図どおりの 相互予期 → 追従 → 自由移動。
+    planR_flowchart.py の Flow._move_all（ma_mode="site", site_tie="angle", ma_pick="angle", follow_mode="site",
+    free_mode="vector"）と同じ処理・同じ乱数の順番。空きの判定は occupancy == -1 なので、壁（-2）には入らない。
+    SoldierCrabSwarm_paper2_best の _move_all と同じく last_targets・last_rule・_pv_int・w_ma をセットし、
+    ルールごとの人数（相互予期, 追従, 自由移動, 留まる）を返す
+    """
+    N, S, c = self.N, self.S, self.c
+    self.w_ma[:, :] = 0
+    targets, vecs = self._generate_potential_transitions()
+    z = self._compute_popularity(targets)
+    self._pv_int = vecs[:, 0, :].copy()
+    self.last_targets = targets
+    occ = self.occupancy.copy()
+    vacant0 = self.occupancy == -1
+    taken = np.zeros((S, S), dtype=bool)
+    newp = self.position.copy()
+    rule = np.full(N, 3, dtype=int)
+    a = np.arctan2(vecs[:, :, 1], vecs[:, :, 0])
+    ang = np.abs((a - a[:, :1] + np.pi) % (2 * np.pi) - np.pi)
+
+    def move(k, nx, ny):
+        x0, y0 = self.position[k]
+        occ[x0, y0] = -1
+        occ[nx, ny] = k
+        newp[k] = (nx, ny)
+        taken[nx, ny] = True
+
+    order = [int(k) for k in self.rng.permutation(N)]
+
+    # ---- 相互予期（サイト中心）----
+    # サイト → {個体: そのサイトへの遷移のうち基本ベクトルに一番近い角度}（ステップの最初に空いているサイトだけ）
+    reach = collections.defaultdict(dict)
+    for k in range(N):
+        tx, ty = targets[k, :, 0], targets[k, :, 1]
+        for i in np.flatnonzero(vacant0[tx, ty]):
+            s = (int(tx[i]), int(ty[i]))
+            d = reach[s]
+            if k not in d or ang[k, i] < d[k]:
+                d[k] = ang[k, i]
+    heap = []
+    for s, d in reach.items():
+        p = int(z[s])
+        if p >= c:
+            heap.append((-p, min(d.values()), self.rng.random(), s))
+    heapq.heapify(heap)
+    moved = np.zeros(N, dtype=bool)
+    while heap:
+        negp, amin0, r, s = heapq.heappop(heap)
+        if taken[s]:
+            continue
+        cand = [(v, k) for k, v in reach[s].items() if not moved[k]]
+        if not cand:
+            continue
+        a_now = min(v for v, _ in cand)
+        if a_now > amin0 + 1e-9:                 # 一番近い個体が先に動いていたら、角度を直して入れ直す
+            heapq.heappush(heap, (negp, a_now, r, s))
+            continue
+        cand = [(v, k) for v, k in cand if v <= a_now + 1e-9]
+        k = cand[int(self.rng.integers(len(cand)))][1]
+        self.w_ma[self.position[k][0], self.position[k][1]] = 1
+        move(k, *s)
+        rule[k] = 0
+        moved[k] = True
+
+    # ---- 追従（空いたサイトごとに、そこへ遷移を向けている個体からランダムに1体）----
+    sites = np.argwhere(self.w_ma == 1)
+    for j in self.rng.permutation(len(sites)):
+        x, y = sites[j]
+        if occ[x, y] != -1:
+            continue
+        ks = [k for k in order if rule[k] == 3 and
+              np.any((targets[k, :, 0] == x) & (targets[k, :, 1] == y))]
+        if ks:
+            k = ks[int(self.rng.integers(len(ks)))]
+            move(k, x, y)
+            rule[k] = 1
+    rest = [k for k in order if rule[k] == 3]
+
+    # ---- 自由移動（空いているサイトへの遷移を1本ランダムに選ぶ）----
+    for k in rest:
+        tx, ty = targets[k, :, 0], targets[k, :, 1]
+        ok = occ[tx, ty] == -1
+        if not ok.any():
+            continue
+        i = int(self.rng.choice(np.flatnonzero(ok)))
+        move(k, tx[i], ty[i])
+        rule[k] = 2
+
+    self.position = newp
+    self.occupancy = occ
+    self.last_rule = rule
+    return tuple(int((rule == r).sum()) for r in range(4))
+
+
+class _FlowTorus(SoldierCrabSwarm_paper2_best):
+    """確かめ用：壁のないトーラスのもとのモデルに update="flow" を入れたもの"""
+    def _move_all(self):
+        return move_all_flow(self)
 
 
 def region_counts(position, x0, x1):
@@ -360,4 +484,19 @@ if __name__ == "__main__":
     m = CrabHourglassPaper2(seed=1, wall_dir="once", **CONDITIONS["緑"])
     m.run(300)
     print(f"once（緑）: 300 ステップ動いた（壁の近くの個体 {int(m.near_wall.sum())}）")
+    # update="flow"：トーラスで計画R の Flow（流れ図どおり（全部））と同じ軌跡か
+    sys.path.insert(0, str(here.parents[1] / "検証" / "report_scripts"))
+    from planR_flowchart import Flow
+    for name, cond in CONDITIONS.items():
+        a = _FlowTorus(seed=3, **cond)
+        b = Flow(seed=3, **cond, **BEST, ma_mode="site", follow_mode="site", free_mode="vector")
+        a.run(300); b.run(300)
+        same = np.array_equal(a.position, b.position) and np.allclose(a.theta, b.theta)
+        ok_all &= same
+        print(f"flow {name}: 計画R の Flow（流れ図どおり（全部））と同じ = {same}")
+    m = CrabHourglassPaper2(seed=1, wall_dir="weighted", update="flow", L=4.0, **CONDITIONS["緑"])
+    m.run(300)
+    inside = ~m.wall[m.position[:, 0], m.position[:, 1]]
+    print(f"flow の砂時計（緑・weighted・L=4）: 300 ステップ動いた（全員が容器の中 = {bool(inside.all())}、"
+          f"ルール {m.move_counts}）")
     print("すべて同じ" if ok_all else "違うものがある")
