@@ -4,9 +4,12 @@
 容器 30×15・N=40、壁を見る近傍 R_W=2、読み方 B、b と b+π は weighted。初期配置は容器の中にランダム。
 
 (1) sem_hg_wall.png   壁の原理の図：容器のサイト（壁・床・壁を見る近傍 N_W）と、壁の近くの1匹の向きの決め方
-(2) sem_hg_movie.gif  時計の動画（seed 0、最初の 500 ステップを捨ててから 1200 ステップ、4 ステップごと）
+(2) sem_hg_movie.gif  時計の動画（seed 0、最初の 500 ステップを捨ててから 1200 ステップ、4 ステップごと）。
+                      12/8 の2回目：下に区画の個体数（論文1 図19 と同じ積み上げ）を、動画と同じ時刻まで描き足していく形にした
 (3) sem_hg_osc.png    振動しているかの図：左・中央・右の区画の個体数（論文1 図19 と同じ積み上げ）と、群れの位置。
                       壁沿いの処理あり（weighted）と、なし（none：壁に入れないだけ）を同じ seed で並べる
+(4) sem_hg_osc_model.png  論文1 図19 と比べる用：手元のモデルの区画の個体数を、図19 と同じ形（5000 ステップ、縦 0〜40、
+                      7 ステップごとの平均、同じ色）で描いたもの（12/8 の2回目）。設定は (2) と同じ（12/8 の砂30 までで一番よい設定のまま）
 使い方：python make_figs_hourglass.py
 """
 import os
@@ -111,17 +114,27 @@ T_OSC = 3000
 mw, regw, Xw, posw, nearw = run("weighted", T_OSC, keep_pos=True)
 mn, regn, Xn, _, _ = run("none", T_OSC)
 
-# ---- (2) 動画：最初の 1200 ステップを 4 ステップごと
+# ---- (2) 動画：最初の 1200 ステップを 4 ステップごと。下に区画の個体数を描き足していく
 x0, x1, y0, y1 = crop(mw)
-fig, ax = plt.subplots(figsize=(6.4, 3.9))
+fig, (ax, axr) = plt.subplots(2, 1, figsize=(6.4, 5.4), gridspec_kw=dict(height_ratios=[2.6, 1]))
 ax.imshow(np.where(mw.wall, 0.3, 1.0).T, cmap="gray", vmin=0, vmax=1, origin="lower",
           extent=(-0.5, mw.S - 0.5, -0.5, mw.S - 0.5))
 for xe in (mw.x0 + (mw.x1 - mw.x0) / 3, mw.x0 + 2 * (mw.x1 - mw.x0) / 3):
     ax.axvline(xe, color=NAVY, ls="--", lw=0.8)
+for t_, xc, col in (("左", mw.x0 + (mw.x1 - mw.x0) / 6, RC[0]), ("中央", (mw.x0 + mw.x1) / 2, RC[1]),
+                    ("右", mw.x1 - (mw.x1 - mw.x0) / 6, RC[2])):
+    ax.text(xc, y0 + 0.2, t_, ha="center", va="bottom", fontsize=10, color="white",
+            bbox=dict(boxstyle="round,pad=0.2", fc=col, ec="none"))
 ax.set_xlim(x0 - 0.5, x1 + 0.5); ax.set_ylim(y0 - 0.5, y1 + 0.5); ax.axis("off")
 sc = ax.scatter([], [], s=42, edgecolor="white", lw=0.5)
 ttl = ax.set_title("", fontsize=11)
-FR = range(0, 1200, 4)
+T_MOV = 1200
+axr.set_xlim(0, T_MOV); axr.set_ylim(0, 40); axr.set_yticks([0, 20, 40]); axr.set_ylabel("個体数", fontsize=10)
+axr.set_xlabel("time step", fontsize=10)
+axr.spines["top"].set_visible(False); axr.spines["right"].set_visible(False)
+cur = axr.axvline(0, color=NAVY, lw=1)
+FR = range(0, T_MOV, 4)
+polys = []
 
 
 def draw(f):
@@ -129,9 +142,16 @@ def draw(f):
     sc.set_offsets(p.astype(float)); sc.set_facecolor([ORANGE if v else NAVY for v in nr])
     l, c, r = regw[f]
     ttl.set_text(f"t = {f}　左 {l}・中央 {c}・右 {r} 匹（橙＝壁の接線を使った個体）")
+    for q in polys:
+        q.remove()
+    polys.clear()
+    t = np.arange(f + 1)
+    polys.extend(axr.stackplot(t, regw[:f + 1, 0], regw[:f + 1, 1], regw[:f + 1, 2], colors=RC, step="post"))
+    cur.set_xdata([f, f])
     return sc, ttl
 
 
+fig.tight_layout()
 ani = animation.FuncAnimation(fig, draw, frames=FR, blit=False)
 ani.save(os.path.join(OUT, "sem_hg_movie.gif"), writer=animation.PillowWriter(fps=12), dpi=90)
 plt.close(fig); print("saved movie")
@@ -161,3 +181,17 @@ axs[2].legend(loc="upper right", ncol=2, fontsize=9)
 for ax in axs:
     ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
 fig.tight_layout(); save(fig, "osc")
+
+
+# ---- (4) 論文1 図19 と同じ形：5000 ステップの区画の個体数（7 ステップごとの平均）
+T_P = 5000
+_, regp, _, _, _ = run("weighted", T_P)
+k = 7
+r = regp[:len(regp) // k * k].reshape(-1, k, 3).mean(1)
+t = np.arange(len(r)) * k
+fig, ax = plt.subplots(figsize=(7.5, 5.0))
+ax.stackplot(t, r[:, 0], r[:, 1], r[:, 2], colors=RC, labels=["左", "中央", "右"])
+ax.set_xlim(0, T_P); ax.set_ylim(0, 40); ax.set_xticks(range(0, T_P + 1, 1000)); ax.set_yticks(range(0, 41, 5))
+ax.set_xlabel("time step（最初の 500 を捨てたあと）"); ax.set_ylabel("個体数")
+ax.legend(loc="upper right", ncol=3, fontsize=9, framealpha=0.9)
+fig.tight_layout(); save(fig, "osc_model")
