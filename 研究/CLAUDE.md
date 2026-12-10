@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - このファイルは複数の端末で共有している。端末ごとにユーザー名やフォルダの場所が違うので、**このファイルや新しく書くスクリプトには絶対パス（`C:\Users\...`）を書かない**。
   - このファイルの中のパスは、すべてリポジトリのルート（`研究/` の1つ上のフォルダ）からの相対パスで書く。
-  - スクリプトから `研究/` を読み込むときは、`__file__` を基準にして場所を求める（例：`研究/検証/report_scripts/plan2_grid.py`）。
-  - `研究/検証/report_scripts/` の古いスクリプト（`cand_p1.py` など）は `sys.path` に古い端末の絶対パスが入っている。そのままでは動かないので、`plan2_grid.py` のように呼び出し側でパスを足して使う。
+  - スクリプトから `研究/` を読み込むときは、`__file__` を基準にして場所を求める（例：`研究/検証/report_scripts/論文1/plan2_grid.py`）。
+  - `研究/検証/report_scripts/old/` の古いスクリプト（`cand_p1.py` など）は `sys.path` に古い端末の絶対パスが入っている。そのままでは動かないので、`論文1/plan2_grid.py` のように呼び出し側でパスを足して使う。
 - リポジトリのルート全体が git リポジトリ（2026/11/20 から、ブランチ `main`）。リモートは GitHub の private リポジトリ `okapi687/Claude`（`origin`）。ノートブックは出力ごとコミットしている。ビルド・テスト・lint の仕組みはない。
 - Python 3.14 + numpy / matplotlib で、Jupyter ノートブックから実行する。新しい端末で numpy が入っていなければ `py -3.14 -m pip install numpy matplotlib` で入れる。
 - 中身は次のとおり:
@@ -15,13 +15,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `研究/MAM_valid.ipynb` — メインのノートブック。可視化、論文の図の再現、スケールフリー相関の解析。整列度・密度などの評価関数は**ノートブックの中に定義されている**（モデル側ではない）。
   - `研究/MAM_test.ipynb` — 古い動作確認用のノートブック。
   - `研究/論文1_図をつくる.ipynb`・`研究/論文2_図をつくる.ipynb` — 資料用の図を作るノートブック（11/24）。`model/MAM_paper1.py`・`MAM_paper2.py` を使い、図を `研究/資料用の図/論文1/`・`論文2/` に保存する。出力は入れずにコミットしている。最初のセルの `QUICK = True` で、短く動作確認できる。
-  - `研究/開発メモ.md` — 日付ごとの研究ログ（新しい日付が上）。何を試し、何が分かったか（⇒ の行）を記録している。今の月の分だけを置き、古い月は `研究/開発メモ/2026-09〜10.md` のように月ごとのファイルに移す。
+  - `研究/開発メモ.md` — 日付ごとの研究ログ（新しい日付が上）。何を試し、何が分かったか（⇒ の行）を記録している。今の月の分だけを置き、古い月は `研究/開発メモ/2026-11.md`・`2026-09〜10.md` のように月ごとのファイルに移す。
   - `研究/検証/` — **検証に関するものはすべてここ**（11/25 に整理した）。入口は `研究/検証/README.md`（共通の現状・拡大解釈のチェック・先生に確認したいこと・共通の課題・フォルダの中身）。
     - `これまでの検証.md`：8月からやってきたことのまとめ（時期ごと・問いごと）と、整理して見えてきたこと。新しい計画を終えたら1行足す。
     - `測り方とモデル.md`（1章）、`計画.md`（4章、終わった計画の一覧とこれから）、`変更一覧.md`（変更ごとの根拠・実装・結果・採否）。
     - `論文1/`：`00_まとめと課題.md`（論文1 の現状 0.2・0.3 と課題 13〜28）、`01_整列度.md`（2.1〜2.6）・`01b_計画2と計画A.md`（2.7・2.8）、`02_密度と相関.md`（2.9〜2.15）、`03_α文面どおり.md`（2.16〜2.19）、`04_本の動画.md`（2.20〜、郡司研の YouTube の動画から測った値とモデルの比較。論文1 の続きはここに書く）。
     - `論文2/`：`00_まとめと課題.md`（論文2 の現状 0.2・0.3 と課題 4〜12）、`01_図3.md`（3.1〜3.6）、`02_他の図.md`（3.7〜3.12）、`α2倍_全図の再現.md`（ベストの設定で論文2 の全図を作り直したレポート、計画N、fig36〜40。8節に α 1倍との比較、fig41〜46。9節に θ の揺らぎの分解）、`03_残ったずれ.md`（3.13〜、α 2倍で残ったずれの理由を α 以外で探す。論文2 の続きはここに書く）。
-    - `report_scripts/`（計画ごとのスクリプト）、`report_data/`（結果）、`report_fig/`（図）。スクリプトは `__file__` の2つ上を `研究/` として使う（例：`研究/検証/report_scripts/plan2_grid.py`）。
+    - `report_scripts/`（計画ごとのスクリプト）、`report_data/`（結果）、`report_fig/`（図）。
+      - `report_scripts/` は 12/10 に `論文1/`・`論文2/`・`共通/`（両方の論文を扱う計画、計画Z）・`old/`（計画より前のもの、ゼミの指摘への対応）に分けた。新しいスクリプトは、どちらの論文の計画かでこのどれかに置く。
+      - スクリプトの中では `HERE` を `report_scripts/`（`__file__` の2つ上）、その1つ上を `検証/`、2つ上を `研究/` として使う（例：`研究/検証/report_scripts/論文1/plan2_grid.py`）。ほかのスクリプトを import するときは、4つのフォルダを `sys.path` に足す（`論文1/planU_stay.py` を参照）。
+      - `report_scripts/planR_flowchart.py` は互換用（本体は `論文2/`）。`研究/砂時計/model/hourglass_paper2.py` がこの場所から import するので、消さない。
+      - `report_data/` は分けていない（ファイル名が計画の名前で始まるので、計画.md から探せる）。
     - **節の番号（1章 共通、2章 論文1、3章 論文2、4章 計画、0章 現状）はファイルを分けても変えない。** モデルやノートブックが「検証レポート 2.9 節」のように参照している。
     - **このレポート自身の図は `fig17` のようにファイル名の番号で呼ぶ。** 「図3」「図11」のように書いたものは論文の図（混ざらないように 11/22 に決めた）。
     - 1ファイルが長くなりすぎないようにする（目安 250 行まで）。超えそうなら、テーマでさらに分ける。
@@ -30,7 +34,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - `1_robustSwarmOfSoldierCrabs.pdf`（「論文1」）
     - `2_emergenceOfACoherentAndCohesiveSwarm.pdf` と `2_Appendix.pdf`（「論文2」。Murakami et al. 2017, Sci. Rep.）
     - `3_crabsHourglass.pdf`〜`7_informationStructureOfHeterogeneousCriticalityFishSchool.pdf`：カニ（と魚の群れ）に関する関連論文（12/3 にユーザーが足した）。再現の対象ではなく参考
-  - `研究/報告資料/` — 先生への報告資料（PowerPoint と、それを作るスクリプト）。
+  - `研究/報告資料/` — 先生への報告資料。いちばん上に PowerPoint と先生への質問の md、`scripts/` に作るスクリプトと `base_theme.pptx`、`img/` にスライドの図、`old/` に古いもの。スクリプトは `報告資料/` を `HERE` として使い、スライドはいちばん上に保存する。
   - `研究/砂時計/` — 砂時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
 - ノートブックは 2〜47MB あり、ほとんどが出力（画像・動画）。中身を見るときは、セルのソースだけを Python で取り出す（`json.load` して `cell["source"]` を読む。Windows のコンソールは cp932 なので、出力は UTF-8 のファイルに書き出してから読む）。
 
@@ -57,7 +61,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 | 論文2（速度一致なし） | `MAM_basic_Murakami.py` | 付録の式(1)〜(13)どおり。基本ベクトルの向きを、直前の移動 V と ω で更新する（q = V_u + ω·v_u） |
 
 **論文ごとに分けたファイル（11/24）：** `MAM_paper1.py`（`CrabSwarmPaper1`）と `MAM_paper2.py`（`CrabSwarmPaper2`）。`MAM_basic_v1.py` の処理をそのまま移したもので、同じ引数・同じ seed なら v1 と同じ軌跡になる（`python -m model.MAM_paper1` で確かめられる）。
-論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。挙動の説明は `研究/検証/論文2/ベストのモデルの挙動.html`（`report_scripts/make_paper2_best_html.py` で作り直せる）。
+論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。挙動の説明は `研究/検証/論文2/ベストのモデルの挙動.html`（`report_scripts/論文2/make_paper2_best_html.py` で作り直せる）。
 - どちらも**引数を指定しないと文面どおり**（α そのまま・floor、論文2 は ω 式どおり）。v1 の論文2の既定（round・ω を移動側）とは違うので注意。
 - 読み方の組は `PRESETS` で選ぶ。論文1：`"text"` / `"A"`（α 2倍・round）/ `"B"`（round・移動で速度一致）。論文2：`"text"` / `"murakami"`（round）/ `"best"`（α 2倍・round）。論文2 の図3 の条件は `CONDITIONS`（青・赤・緑）。
 - 評価関数も同じファイルにある（論文1：`polarization1`・`density_grid`（区画）・`density_sliding`・`correlation_function`、論文2：`polarization2`・`density_paper2`、どちらも `simulate`）。
