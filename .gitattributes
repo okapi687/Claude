@@ -1,3 +1,0 @@
-# MAM_valid.ipynb は、Git に入れるときに出力（実行結果）を消す。手元のファイルは出力つきのまま（12/11）
-# 端末ごとに1回 py -3.14 研究/tools/setup_git.py で登録する。登録していない端末では、今までどおり出力ごと入る
-研究/MAM_valid.ipynb filter=nbstrip
