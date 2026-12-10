@@ -48,7 +48,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 ```
 
 `model/MAM_support.py` の `SwarmVisualizer(swarm)` で `summary()`、`animate()`、`save_snapshot()` ができる。
-軌跡のスナップショット（PNG）と軌跡付きの動画（MP4）は、`MAM_valid.ipynb` の先頭の「図をつくる」のセルにある関数 `run_history`・`snapshot`・`snapshots`・`trail_mp4` で作る（12/11）。どのモデルでも使え、`研究/出力/`（Git に入れない）に保存する。MP4 には `imageio-ffmpeg` が要る。
+軌跡のスナップショット（PNG）と軌跡付きの動画（MP4）は、`MAM_valid.ipynb` の先頭の「図をつくる」のセルにある関数 `run_history`・`snapshot`・`snapshots`・`trail_mp4` で作る（12/11）。どのモデルでも使え、`研究/出力/` に保存する。MP4 には `imageio-ffmpeg` が要る。
 
 ### 2つの系統
 
