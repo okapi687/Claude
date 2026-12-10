@@ -14,3 +14,6 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# 図をつくるノートブックの出力（研究/model/MAM_draw.py の保存先、12/11）
+研究/出力/
