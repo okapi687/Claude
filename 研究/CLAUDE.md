@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - このファイルの中のパスは、すべてリポジトリのルート（`研究/` の1つ上のフォルダ）からの相対パスで書く。
   - スクリプトから `研究/` を読み込むときは、`__file__` を基準にして場所を求める（例：`研究/検証/report_scripts/plan2_grid.py`）。
   - `研究/検証/report_scripts/` の古いスクリプト（`cand_p1.py` など）は `sys.path` に古い端末の絶対パスが入っている。そのままでは動かないので、`plan2_grid.py` のように呼び出し側でパスを足して使う。
-- リポジトリのルート全体が git リポジトリ（2026/11/20 から、ブランチ `main`）。リモートは GitHub の private リポジトリ `okapi687/Claude`（`origin`）。ノートブックは出力ごとコミットしている（`MAM_valid.ipynb` だけは 12/11 から出力なし。下の Git の運用を参照）。ビルド・テスト・lint の仕組みはない。
+- リポジトリのルート全体が git リポジトリ（2026/11/20 から、ブランチ `main`）。リモートは GitHub の private リポジトリ `okapi687/Claude`（`origin`）。ノートブックは出力ごとコミットしている（`MAM_valid.ipynb` だけは 12/11 から出力を入れない。下の Git の運用を参照）。ビルド・テスト・lint の仕組みはない。
 - Python 3.14 + numpy / matplotlib で、Jupyter ノートブックから実行する。新しい端末で numpy が入っていなければ `py -3.14 -m pip install numpy matplotlib` で入れる。
 - 中身は次のとおり:
   - `研究/model/` — モデルの実装。1ファイル1クラスで、試した版ごとに別ファイルとして残している（下の「コードの構成」を参照）。
@@ -31,6 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - `2_emergenceOfACoherentAndCohesiveSwarm.pdf` と `2_Appendix.pdf`（「論文2」。Murakami et al. 2017, Sci. Rep.）
     - `3_crabsHourglass.pdf`〜`7_informationStructureOfHeterogeneousCriticalityFishSchool.pdf`：カニ（と魚の群れ）に関する関連論文（12/3 にユーザーが足した）。再現の対象ではなく参考
   - `研究/報告資料/` — 先生への報告資料（PowerPoint と、それを作るスクリプト）。
+  - `研究/tools/` — Git の補助（12/11）。`nbstrip.py`（MAM_valid.ipynb の出力を消すフィルタ）、`nb_commit.py`（`git nb`）、`setup_git.py`（端末ごとに1回の設定）。
   - `研究/砂時計/` — 砂時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
 - ノートブックは 2〜47MB あり、ほとんどが出力（画像・動画）。中身を見るときは、セルのソースだけを Python で取り出す（`json.load` して `cell["source"]` を読む。Windows のコンソールは cp932 なので、出力は UTF-8 のファイルに書き出してから読む）。
 
@@ -48,7 +49,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 ```
 
 `model/MAM_support.py` の `SwarmVisualizer(swarm)` で `summary()`、`animate()`、`save_snapshot()` ができる。
-軌跡のスナップショット（PNG）と軌跡付きの動画（MP4）は `model/MAM_draw.py` の `run_history`・`snapshot`・`snapshots`・`trail_mp4`（12/11）。どのモデルでも使え、`研究/出力/`（Git に入れない）に保存する。使い方は `MAM_valid.ipynb` の先頭の「図をつくる」のセル。MP4 には `imageio-ffmpeg` が要る。
+軌跡のスナップショット（PNG）と軌跡付きの動画（MP4）は、`MAM_valid.ipynb` の先頭の「図をつくる」のセルにある関数 `run_history`・`snapshot`・`snapshots`・`trail_mp4` で作る（12/11）。どのモデルでも使え、`研究/出力/`（Git に入れない）に保存する。MP4 には `imageio-ffmpeg` が要る。
 
 ### 2つの系統
 
@@ -116,9 +117,9 @@ floor にすると遷移ベクトルが平均 (−0.5, −0.5) だけ左下に�
 - **作業の区切りごとにコミットして、`git push` する。** ファイルを編集して開発メモを更新したら、それを1つの区切りとする。ためこまない。
 - push の前にも `git pull` する。ぶつかった（コンフリクトした）ときは、勝手に片方を消さずにユーザーに確認する。
 - ノートブック（`.ipynb`）は出力ごと入っていて、ぶつかると直すのが大変。別の端末で同時に編集しない。
-- **`MAM_valid.ipynb` は、図を作るたびに差分が出ないようにした（12/11）。** Git には出力を消した版が入っていて、手元の変更は Git に見せない（skip-worktree）。新しい端末では、pull したあとリポジトリのルートで1回だけ `git update-index --skip-worktree 研究/MAM_valid.ipynb` を打つ。
-  - セルの中身を変えて他の端末と共有したいときだけ、`git update-index --no-skip-worktree 研究/MAM_valid.ipynb` で戻してからコミットし、もう一度 skip-worktree にする（Claude に頼めば、出力を消した版だけを Git に入れる）。
-  - skip-worktree のままで、別の端末からこのノートブックの変更を pull すると止まる。そのときも一度 `--no-skip-worktree` に戻す。
+- **`MAM_valid.ipynb` は、セルのコードだけを Git で管理し、実行結果（出力・実行番号）は Git に入れない（12/11）。** `.gitattributes` の nbstrip フィルタ（`研究/tools/nbstrip.py`）が、Git に入れるときに出力を消す。手元のファイルは出力つきのまま。セルを実行しただけなら `git status` に変更は出ない。
+  - **新しい端末では、pull したあと1回だけ `py -3.14 研究/tools/setup_git.py` を実行する**（フィルタと `git nb` の登録。設定していない端末では、出力ごとコミットされてしまう）。
+  - ユーザーは `git nb`（`研究/tools/nb_commit.py`）でコミットする。pull → MAM_valid.ipynb だけを add → 定型のメッセージ「ノート：…」（変えたセルの一覧つき）で commit → push。`git nb "何をしたか"` で1行目を書ける。`git nb --dry` はメッセージを見るだけ。Claude は今までどおり、図などのファイルもコミットしてよい。
 - コミットメッセージは日本語で書く。1行目に何をしたか、そのあとに箇条書きで中身を書く。
 
 ## 進め方
