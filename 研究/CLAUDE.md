@@ -57,7 +57,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 | 論文2（速度一致なし） | `MAM_basic_Murakami.py` | 付録の式(1)〜(13)どおり。基本ベクトルの向きを、直前の移動 V と ω で更新する（q = V_u + ω·v_u） |
 
 **論文ごとに分けたファイル（11/24）：** `MAM_paper1.py`（`CrabSwarmPaper1`）と `MAM_paper2.py`（`CrabSwarmPaper2`）。`MAM_basic_v1.py` の処理をそのまま移したもので、同じ引数・同じ seed なら v1 と同じ軌跡になる（`python -m model.MAM_paper1` で確かめられる）。
-論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。hourglass ブランチの砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。挙動の説明は `研究/検証/論文2/ベストのモデルの挙動.html`（`report_scripts/make_paper2_best_html.py` で作り直せる）。
+論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。挙動の説明は `研究/検証/論文2/ベストのモデルの挙動.html`（`report_scripts/make_paper2_best_html.py` で作り直せる）。
 - どちらも**引数を指定しないと文面どおり**（α そのまま・floor、論文2 は ω 式どおり）。v1 の論文2の既定（round・ω を移動側）とは違うので注意。
 - 読み方の組は `PRESETS` で選ぶ。論文1：`"text"` / `"A"`（α 2倍・round）/ `"B"`（round・移動で速度一致）。論文2：`"text"` / `"murakami"`（round）/ `"best"`（α 2倍・round）。論文2 の図3 の条件は `CONDITIONS`（青・赤・緑）。
 - 評価関数も同じファイルにある（論文1：`polarization1`・`density_grid`（区画）・`density_sliding`・`correlation_function`、論文2：`polarization2`・`density_paper2`、どちらも `simulate`）。
