@@ -31,7 +31,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - `2_emergenceOfACoherentAndCohesiveSwarm.pdf` と `2_Appendix.pdf`（「論文2」。Murakami et al. 2017, Sci. Rep.）
     - `3_crabsHourglass.pdf`〜`7_informationStructureOfHeterogeneousCriticalityFishSchool.pdf`：カニ（と魚の群れ）に関する関連論文（12/3 にユーザーが足した）。再現の対象ではなく参考
   - `研究/報告資料/` — 先生への報告資料（PowerPoint と、それを作るスクリプト）。
-  - `研究/tools/` — Git の補助（12/11）。`nb_commit.py`（`git nb`：MAM_valid.ipynb を定型メッセージでコミット・push）、`コミットメッセージ.txt`（テンプレート）、`setup_git.py`（端末ごとに1回の設定）。
   - `研究/砂時計/` — 砂時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
 - ノートブックは 2〜47MB あり、ほとんどが出力（画像・動画）。中身を見るときは、セルのソースだけを Python で取り出す（`json.load` して `cell["source"]` を読む。Windows のコンソールは cp932 なので、出力は UTF-8 のファイルに書き出してから読む）。
 
@@ -117,9 +116,6 @@ floor にすると遷移ベクトルが平均 (−0.5, −0.5) だけ左下に�
 - **作業の区切りごとにコミットして、`git push` する。** ファイルを編集して開発メモを更新したら、それを1つの区切りとする。ためこまない。
 - push の前にも `git pull` する。ぶつかった（コンフリクトした）ときは、勝手に片方を消さずにユーザーに確認する。
 - ノートブック（`.ipynb`）は出力ごと入っていて、ぶつかると直すのが大変。別の端末で同時に編集しない。
-- **`MAM_valid.ipynb` のコミット（12/11）。** 出力も含めて全部コミットする。ユーザーは `git nb`（`研究/tools/nb_commit.py`）でコミットする：pull → MAM_valid.ipynb だけを add → 定型のメッセージ「ノート：…」（変えたセル・出力を更新したセルの数を自動で書く）で commit → push。`git nb "何をしたか"` で1行目を書ける。`git nb --dry` はメッセージを見るだけ。
-  - 自分で書くときのテンプレートは `研究/tools/コミットメッセージ.txt`（1行目は「ノート：」で始める）。`git commit`（-m なし）で開くエディタに最初から入る。
-  - 新しい端末では、pull したあと1回だけ `py -3.14 研究/tools/setup_git.py` を実行する（`git nb` とテンプレートの登録）。
 - コミットメッセージは日本語で書く。1行目に何をしたか、そのあとに箇条書きで中身を書く。
 
 ## 進め方
