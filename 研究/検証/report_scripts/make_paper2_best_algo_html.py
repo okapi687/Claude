@@ -393,7 +393,9 @@ def toy_figs():
 # 全体の流れのフローチャート（SVG。ページに直接埋め込む）
 # ----------------------------------------------------------------------
 def flow_svg():
-    W, H = 930, 1030
+    """1ステップのフローチャート。③・④・⑤ はそれぞれ「全員分くり返す」ループ（ループ端の記号で囲む）。
+    実装（SoldierCrabSwarm_paper2_best._move_all）と同じ順：③ を全員 → ④ を残り全員 → ⑤ をその残り全員 → ⑥ を全員"""
+    W, H = 930, 1530
     el = []
 
     def text(x, y, s, size=15, weight=400, color=INK, anchor="middle"):
@@ -408,6 +410,18 @@ def flow_svg():
         else:
             text(cx, y + h / 2, title, 15, 600, tcolor)
 
+    def loop(cx, y, w, h, title, sub, end=False, color=INK):
+        """ループ端の記号（始め＝上の角を落とす、終わり＝下の角を落とす）"""
+        x0, x1, c = cx - w / 2, cx + w / 2, 12
+        if not end:
+            pts = [(x0 + c, y), (x1 - c, y), (x1, y + c), (x1, y + h), (x0, y + h), (x0, y + c)]
+        else:
+            pts = [(x0, y), (x1, y), (x1, y + h - c), (x1 - c, y + h), (x0 + c, y + h), (x0, y + h - c)]
+        d = " ".join(f"{a},{b}" for a, b in pts)
+        el.append(f'<polygon points="{d}" fill="#FFFFFF" stroke="{color}" stroke-width="2"/>')
+        text(cx, y + h / 2 - 9, title, 14.5, 600, color)
+        text(cx, y + h / 2 + 12, sub, 12.5, 400, MUTED)
+
     def diamond(cx, cy, hw, hh, title, sub):
         el.append(f'<polygon points="{cx},{cy - hh} {cx + hw},{cy} {cx},{cy + hh} {cx - hw},{cy}" fill="#FFFFFF" stroke="{INK}" stroke-width="1.5"/>')
         text(cx, cy - 9, title, 14.5, 600)
@@ -420,46 +434,57 @@ def flow_svg():
         if label:
             text(lpos[0], lpos[1], label, 13, 600, ACCENT if label == "はい" else MUTED, "start")
 
-    def group(x, y, w, h, fill, label, color):
-        el.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="{fill}" stroke="none"/>')
-        text(x + 18, y + 20, label, 13.5, 600, color, "start")
+    def group(y, h, fill, label, color):
+        el.append(f'<rect x="40" y="{y}" width="790" height="{h}" rx="16" fill="{fill}" stroke="none"/>')
+        text(58, y + 20, label, 13.5, 600, color, "start")
 
-    mx, sx = 300, 690
-    group(40, 318, 800, 226, "#FCEFE6", "③ 相互予期：ランダムな順に、1 匹ずつ", RULE_C[0])
-    group(40, 566, 800, 312, "#EAF2F9", "④⑤：③ で動かなかった個体を、同じ順に 1 匹ずつ", RULE_C[1])
+    mx, sx = 330, 725
+
+    def stage(y0, gfill, glabel, gcolor, ltitle, lsub, q, qsub, yes_t, yes_s, ycolor, no_t, no_color, endsub):
+        """ループ1つ分。y0 はグループの上端。返り値はグループの下端"""
+        group(y0, 360, gfill, glabel, gcolor)
+        loop(mx, y0 + 38, 380, 50, ltitle, lsub, color=gcolor)
+        line([(mx, y0 + 88), (mx, y0 + 116)])
+        diamond(mx, y0 + 162, 215, 46, q, qsub)
+        line([(mx, y0 + 208), (mx, y0 + 230)], label="はい", lpos=(mx + 10, y0 + 219))
+        box(mx, y0 + 230, 400, 58, yes_t, yes_s, stroke=ycolor, sw=2.2)
+        box(sx, y0 + 142, 180, 40, no_t, stroke=no_color)
+        line([(mx + 215, y0 + 162), (sx - 90, y0 + 162)], label="いいえ", lpos=(mx + 225, y0 + 148))
+        line([(mx, y0 + 288), (mx, y0 + 300)])
+        line([(sx, y0 + 182), (sx, y0 + 294), (mx, y0 + 294)], head=False)
+        loop(mx, y0 + 300, 380, 50, "次の個体へ", endsub, end=True, color=gcolor)
+        return y0 + 360
 
     box(mx, 10, 260, 40, "ステップ t の開始", fill=INK, stroke=INK, rx=20, tcolor="#FFFFFF")
-    box(mx, 80, 400, 58, "① 可能的遷移", "各個体が行き先 τ(k, t; i) を P 本ずつ出す　式(1)〜(4)")
-    box(mx, 168, 400, 58, "② 人気度", "空いているサイトごとに ζ(x, y; t) を数える　式(5)")
-    box(mx, 256, 300, 40, "全員をランダムな順に並べる")
+    box(mx, 80, 420, 58, "① 可能的遷移", "全員が行き先 τ(k, t; i) を P 本ずつ出す　式(1)〜(4)")
+    box(mx, 168, 420, 58, "② 人気度", "空いているサイトごとに ζ(x, y; t) を数える　式(5)")
+    box(mx, 256, 320, 40, "全員をランダムな順に並べる")
     line([(mx, 50), (mx, 80)]); line([(mx, 138), (mx, 168)]); line([(mx, 226), (mx, 256)])
-    line([(mx, 296), (mx, 348)])
+    line([(mx, 296), (mx, 356)])
 
-    diamond(mx, 394, 215, 46, "候補に ζ > 1 の空きサイトがある？", "式(6)")
-    box(mx, 466, 420, 62, "一番人気のサイトへ移る（wanderer）", "式(7)(8)。元いたサイトに印 χ = 1　式(9)", stroke=RULE_C[0], sw=2.2)
-    line([(mx, 440), (mx, 466)], label="はい", lpos=(mx + 10, 453))
-    box(sx, 374, 230, 40, "③ では動かない", stroke="#9AA0A6")
-    line([(mx + 215, 394), (sx - 115, 394)], label="いいえ", lpos=(mx + 225, 380))
-
-    diamond(mx, 664, 215, 46, "候補に χ = 1 の空きサイトがある？", "式(10)")
-    line([(sx, 414), (sx, 604), (mx, 604), (mx, 618)])
-    box(mx, 736, 330, 58, "④ 追従：そのサイトへ移る", "（follower）　式(10)", stroke=RULE_C[1], sw=2.2)
-    line([(mx, 710), (mx, 736)], label="はい", lpos=(mx + 10, 723))
-    diamond(sx, 664, 140, 46, "候補に空きサイトがある？", "式(11)")
-    line([(mx + 215, 664), (sx - 140, 664)], label="いいえ", lpos=(mx + 222, 650))
-    box(sx, 736, 230, 58, "⑤ 自由移動", "空きサイトへランダムに　式(11)", stroke=RULE_C[2], sw=2.2)
-    line([(sx, 710), (sx, 736)], label="はい", lpos=(sx + 10, 723))
-    box(870, 826, 90, 40, "留まる", stroke="#9AA0A6")
-    line([(sx + 140, 664), (870, 664), (870, 826)], label="いいえ", lpos=(sx + 146, 650))
-
-    box(mx, 912, 400, 58, "⑥ 向きの更新", "全員が動き終わったら θ を更新　式(12)(13)")
-    line([(mx, 794), (mx, 912)])
-    line([(sx, 794), (sx, 894), (mx + 1, 894)], head=False)
-    line([(870, 866), (870, 894), (sx, 894)], head=False)
-    line([(mx - 210, 497), (22, 497), (22, 941), (mx - 200, 941)])
-    text(30, 720, "④⑤ は飛ばす", 12.5, 400, MUTED, "start")
-    line([(mx, 970), (mx, 1005), (912, 1005), (912, 30), (mx + 130, 30)], color=MUTED)
-    text(905, 512, "次のステップ t + 1", 13, 600, MUTED, "end")
+    y = stage(318, "#FCEFE6", "③ 相互予期", RULE_C[0],
+              "③ のループ：全員を順番どおりに", "1 匹ずつ下の判定をする",
+              "候補に ζ > 1 の空きサイトがある？", "式(6)",
+              "一番人気のサイトへ移る（wanderer）", "式(7)(8)。元いたサイトに印 χ = 1　式(9)", RULE_C[0],
+              "まだ動かない", "#9AA0A6", "全員終わるまでくり返す")
+    line([(mx, y - 10), (mx, y + 56)])
+    y = stage(y + 18, "#EAF2F9", "④ 追従", RULE_C[1],
+              "④ のループ：③ で動かなかった個体を", "同じ順番で 1 匹ずつ",
+              "候補に χ = 1 の空きサイトがある？", "式(10)",
+              "そのサイトへ移る（follower）", "χ = 1 のサイトからランダムに 1 つ　式(10)", RULE_C[1],
+              "まだ動かない", "#9AA0A6", "全員終わるまでくり返す")
+    line([(mx, y - 10), (mx, y + 56)])
+    y = stage(y + 18, "#E8F5EF", "⑤ 自由移動", RULE_C[2],
+              "⑤ のループ：③④ で動かなかった個体を", "同じ順番で 1 匹ずつ",
+              "候補に空きサイトがある？", "式(11)",
+              "空きサイトへ移る", "空いている候補からランダムに 1 つ　式(11)", RULE_C[2],
+              "その場に留まる", "#9AA0A6", "全員終わるまでくり返す")
+    line([(mx, y - 10), (mx, y + 40)])
+    box(mx, y + 40, 420, 58, "⑥ 向きの更新", "全員の θ を更新する　式(12)(13)")
+    yb = y + 98
+    line([(mx, yb), (mx, yb + 28), (900, yb + 28), (900, 30), (mx + 130, 30)], color=MUTED)
+    text(892, (yb + 30) / 2, "次のステップ t + 1", 13, 600, MUTED, "end")
+    H = yb + 40
 
     defs = (f'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" '
             f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{INK}"/></marker></defs>')
@@ -572,7 +597,7 @@ def build(img, n_cells, ang, cnt, flow, toy):
 <p>世界は <b>S×S = 50×50</b> の格子で、端は反対側につながっています（トーラス）。1 マス（サイト）には 1 匹しか入れません。
 N = 100 匹の個体が、それぞれ<b>位置</b> {Pk} と<b>基本ベクトルの向き</b> {th} を持っています。</p>
 <figure style="padding:18px 14px">{flow}<figcaption>
-③〜⑤ が「全員の行き先を決める」部分です。相互予期できる個体が先に動き、残りの個体はそのあとで、空いたサイトへ追従するか、自由に動きます。
+③・④・⑤ は、それぞれ<b>全員分をくり返してから</b>次へ進みます（上下の角を落とした記号がループの始めと終わり）。相互予期できる個体が先に全員動き、残りの個体はそのあとで、空いたサイトへ追従するか、自由に動きます。向きの更新 ⑥ は、全員が動き終わってからまとめて行います。
 ひし形の中の式の番号は、論文の付録 S1 の式です。</figcaption></figure>
 <p>この先の ②〜⑤ では、論文の図1(b) と同じように、<b>4 匹（A〜D）・候補 3 本ずつ</b>の小さな例で、1 ステップを順に追っていきます。
 順番は A → B → C → D とします。</p>
