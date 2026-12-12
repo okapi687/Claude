@@ -58,7 +58,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 | 論文2（速度一致なし） | `MAM_basic_Murakami.py` | 付録の式(1)〜(13)どおり。基本ベクトルの向きを、直前の移動 V と ω で更新する（q = V_u + ω·v_u） |
 
 **論文ごとに分けたファイル（11/24）：** `MAM_paper1.py`（`CrabSwarmPaper1`）と `MAM_paper2.py`（`CrabSwarmPaper2`）。`MAM_basic_v1.py` の処理をそのまま移したもので、同じ引数・同じ seed なら v1 と同じ軌跡になる（`python -m model.MAM_paper1` で確かめられる）。
-論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。1ステップの処理（アルゴリズム）の説明は `研究/検証/論文2/ベストのモデルのアルゴリズム.html`（`report_scripts/make_paper2_best_algo_html.py` で作り直せる。12/11 に挙動の説明から作り直した）。
+論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。**論文2 のモデル評価はこのモデルで終わりにした（12/12）。** 1ステップの処理（アルゴリズム）の説明は `研究/検証/論文2/ベストのモデルのアルゴリズム.html`（`report_scripts/make_paper2_best_algo_html.py` で作り直せる。12/11 に挙動の説明から作り直した）。
 - どちらも**引数を指定しないと文面どおり**（α そのまま・floor、論文2 は ω 式どおり）。v1 の論文2の既定（round・ω を移動側）とは違うので注意。
 - 読み方の組は `PRESETS` で選ぶ。論文1：`"text"` / `"A"`（α 2倍・round）/ `"B"`（round・移動で速度一致）。論文2：`"text"` / `"murakami"`（round）/ `"best"`（α 2倍・round）。論文2 の図3 の条件は `CONDITIONS`（青・赤・緑）。
 - 評価関数も同じファイルにある（論文1：`polarization1`・`density_grid`（区画）・`density_sliding`・`correlation_function`、論文2：`polarization2`・`density_paper2`、どちらも `simulate`）。
@@ -123,7 +123,7 @@ floor にすると遷移ベクトルが平均 (−0.5, −0.5) だけ左下に�
 - **ユーザーへの回答は、基本的にすべて日本語で書く**（説明・まとめ・質問・作業の途中経過も含む。11/28 に決めた）。コード・ファイル名・論文の英語の引用は、そのままでよい。
 - 変更を試すときは、論文の記述と照らし合わせて**1文ずつ説明できる**形にする（指導教員からの指示）。
 - 本と論文で書いてあることが違うときは、**論文を優先する**（11/21 に決めた）。
-- 論文1・論文2それぞれ別のファイルに分けた（11/24、`MAM_paper1.py`・`MAM_paper2.py`）。先生の答えで設定が決まったら、その設定を既定値か `PRESETS` に入れて最終版にする。時計（論文1 の砂時計の設定）と体長の大きい個体の実装は、そのあと。
+- 論文1・論文2それぞれ別のファイルに分けた（11/24、`MAM_paper1.py`・`MAM_paper2.py`）。先生の答えで設定が決まったら、その設定を既定値か `PRESETS` に入れて最終版にする。**論文2 は 12/12 に、`MAM_basic_paper2_best.py` を最終版として評価を終わりにした**（`MAM_paper2.py` の既定値は文面どおりのまま。残りは `研究/検証/論文2/00_まとめと課題.md` の最後）。このモデルは書き換えない。時計（論文1 の砂時計の設定）と体長の大きい個体の実装は、そのあと。
 - 試した内容と結果は `開発メモ.md` の一番上に日付付きで書き足す。同じことを二度試さないよう、試す前にメモで確認する。
 - **コード・スクリプト・レポートなどを編集したら、その作業の中で必ず `開発メモ.md` も更新する**（後回しにしない）。
   - 日付のメモ（`## 11/20` のような見出し）に、やったことと結果（⇒ の行）を書く。
