@@ -4,7 +4,7 @@ MAM_basic_paper2_best.py — 論文2（Murakami et al. 2017, Sci. Rep. 7:46447 +
 MAM_paper2.py の CrabSwarmPaper2(**PRESETS["best"]) と同じ処理から、切り替えオプションを取り除いて読みやすくしたもの。
 乱数を引く順番も同じなので、同じ引数・同じ seed なら CrabSwarmPaper2(**PRESETS["best"]) と同じ軌跡になる
 （確かめ方はファイルの最後。研究/ で  python -m model.MAM_basic_paper2_best）。
-挙動の説明は 研究/検証/論文2/ベストのモデルの挙動.html にある。
+アルゴリズムの説明は 研究/検証/論文2/ベストのモデルのアルゴリズム.html にある。
 
 ■ ベストの設定（付録の文面との違いは ★ の2つ）
   ★ α 2倍     : ξ を [-2απ, 2απ] から引く（文面は [-απ, απ]）。「α=0.5 でほぼ全方向」（本文 p.4）に合わせた読み方
