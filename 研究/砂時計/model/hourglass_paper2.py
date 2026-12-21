@@ -108,6 +108,13 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         "A" は式(13) のあとで θ を b か b+π に上書きする（12/7、砂23）
     update : {"seq", "flow"}, default "seq"
         更新の順番。"seq" はもとにするモデルと同じ。"flow" は論文2 の流れ図どおり（12/8、砂30。モジュールの説明を参照）
+    c_up : int or None, default None
+        容器の中央の区画（長さの 1/3〜2/3）を、論文1 の水たまりの区域 Up とみなし、式(9) ζ ≥ c_up を使う（12/19、砂35）。
+        中央の区画のサイトは、人気度が c_up に届かなければ相互予期の行き先にしない（人気度を 0 として扱う）。
+        論文3 の仮説（端での凝集が一斉移動の契機）と論文1 の水たまりの式をつないだ読み方で、論文に直接はない。None なら今のまま
+    wall_w : float or None, default None
+        wall_mode="B" のとき、壁の近くの個体の式(13) を q = V_u + ω·v_u + wall_w·t にする（元の基本ベクトルを残したまま
+        接線 t の重みを足す。12/21、砂36）。None なら今の B（q = V_u + ω·t）。足し合わせる形は論文に直接はない
 
     Attributes（SoldierCrabSwarm_paper2_best に加えて）
     wall : (S, S) bool              壁のサイト
@@ -117,10 +124,12 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
 
     def __init__(self, N=40, L=6.0, P=40, alpha=0.2, c=2, omega=5.0, seed=None,
                  arena_len=30, arena_w=15, R_W=2.0, wall_dir="random", init="random", settle=None, R_M=3,
-                 wall_mode="B", update="seq"):
+                 wall_mode="B", update="seq", c_up=None, wall_w=None):
         if update not in ("seq", "flow"):
             raise ValueError(f'update は "seq" / "flow" のどちらか（指定値: {update!r}）')
         self.update = update
+        self.c_up = c_up
+        self.wall_w = wall_w
         if wall_dir not in ("random", "weighted", "nearest", "neighbor", "once", "none"):
             raise ValueError(f'wall_dir は "random" / "weighted" / "nearest" / "neighbor" / "once" / "none" のどれか（指定値: {wall_dir!r}）')
         if wall_mode not in ("A", "B"):
@@ -143,6 +152,8 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         r = arena_w / 2
         yc = (S - 1) / 2
         self.x0, self.x1 = margin - 0.5, margin + arena_len - 0.5
+        xs = np.arange(S)[:, None] * np.ones((1, S))
+        self.up_mask = (xs > self.x0 + arena_len / 3) & (xs < self.x0 + 2 * arena_len / 3)   # c_up を使う中央の区画
         arena_wall, arena_tw = self._stadium(S, self.x0 + r, self.x1 - r, yc, r)
         # 囲い（init="enclosure"）：容器の真ん中に、容器の幅と同じ直径の円（論文3 の直径約 10 cm の囲い）
         xm = (self.x0 + self.x1) / 2
@@ -246,6 +257,12 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
             if angs:
                 self._nearest_tangents[(x, y)] = np.array(angs)
 
+    def _compute_popularity(self, targets):
+        z = super()._compute_popularity(targets)
+        if self.c_up is not None:
+            z[self.up_mask & (z < self.c_up)] = 0             # 式(9)：中央の区画は c_up 票に届かないと行き先にならない
+        return z
+
     def _move_all(self):
         if self.update == "flow":
             return move_all_flow(self)
@@ -276,6 +293,7 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
             ref = np.stack([np.cos(theta_new), np.sin(theta_new)], axis=1)          # 比べる「今の向き」
         else:
             ref = spv.copy()
+        spv0 = spv.copy()                                                            # 元の基本ベクトルの向き（wall_w 用）
         was_near = self.near_wall.copy()
         self.near_wall[:] = False
         for k in (range(self.N) if self.wall_dir != "none" else ()):
@@ -311,6 +329,9 @@ class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
         if self.wall_mode == "A":
             th_w = np.arctan2(spv[:, 1], spv[:, 0])
             self.theta = np.where(self.near_wall, th_w, theta_new)                   # 式(10a)：θ を上書き
+        elif self.wall_w is not None:
+            q = u + self.omega * spv0 + self.wall_w * np.where(self.near_wall[:, None], spv, 0.0)   # 砂36
+            self.theta = np.arctan2(q[:, 1], q[:, 0])
         else:
             q = u + self.omega * spv
             self.theta = np.arctan2(q[:, 1], q[:, 0])
@@ -499,4 +520,10 @@ if __name__ == "__main__":
     inside = ~m.wall[m.position[:, 0], m.position[:, 1]]
     print(f"flow の砂時計（緑・weighted・L=4）: 300 ステップ動いた（全員が容器の中 = {bool(inside.all())}、"
           f"ルール {m.move_counts}）")
+    m = CrabHourglassPaper2(seed=1, wall_dir="weighted", L=4.0, c_up=3, **CONDITIONS["緑"])
+    m.run(300)
+    print(f"c_up=3（緑・weighted・L=4）: 300 ステップ動いた（ルール {m.move_counts}）")
+    m = CrabHourglassPaper2(seed=1, wall_dir="weighted", L=4.0, wall_w=1.0, **CONDITIONS["緑"])
+    m.run(300)
+    print(f"wall_w=1（緑・weighted・L=4）: 300 ステップ動いた（ルール {m.move_counts}）")
     print("すべて同じ" if ok_all else "違うものがある")
