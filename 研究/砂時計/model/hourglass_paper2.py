@@ -61,6 +61,7 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
     from hourglass_paper2 import CrabHourglassPaper2, CONDITIONS, region_counts
     m = CrabHourglassPaper2(seed=0, wall_dir="neighbor", **CONDITIONS["赤"])
     hist = m.run(2000, record_history=True)
+    決めた設定（12/25、砂27）で動かすときは  from hourglass_paper2 import FINAL;  m = CrabHourglassPaper2(seed=0, **FINAL)
 """
 import collections
 import heapq
@@ -76,6 +77,10 @@ from MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS, COLO
 
 # CrabSwarmPaper2 に渡すと同じモデルになる設定（MAM_paper2.PRESETS["best"] と同じ）
 BEST = dict(alpha_scale=2, int_mode="round")
+
+# 砂時計の決めた設定（12/25、砂27）：緑・L=4・A（式(13) のあとで θ を接線に上書き）・weighted。容器 30×15・N=40・R_W=2・seq は既定値のまま。
+# クラスの既定値（B・random）は、今までのスクリプトの結果が変わらないように残してある。使うときは CrabHourglassPaper2(seed=0, **FINAL)
+FINAL = dict(L=4.0, wall_mode="A", wall_dir="weighted", **CONDITIONS["緑"])
 
 
 # ======================================================================
@@ -526,4 +531,10 @@ if __name__ == "__main__":
     m = CrabHourglassPaper2(seed=1, wall_dir="weighted", L=4.0, wall_w=1.0, **CONDITIONS["緑"])
     m.run(300)
     print(f"wall_w=1（緑・weighted・L=4）: 300 ステップ動いた（ルール {m.move_counts}）")
+    m = CrabHourglassPaper2(seed=1, **FINAL)
+    m.run(300)
+    on = all(min(abs((m.theta[k] - b + np.pi / 2) % np.pi - np.pi / 2)
+                 for b in m._nearest_tangents[tuple(int(v) for v in m.position[k])]) < 1e-9 for k in np.flatnonzero(m.near_wall))
+    ok_all &= on
+    print(f"FINAL（A・weighted・緑・L=4）: 壁の近くの {int(m.near_wall.sum())} 個体の θ がちょうど接線 = {on}")
     print("すべて同じ" if ok_all else "違うものがある")

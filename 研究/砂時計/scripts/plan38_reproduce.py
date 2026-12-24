@@ -35,6 +35,8 @@ RAD = 50 / MM
 T19 = 5000
 OUT_JSON = ROOT / "data" / "plan38_reproduce.json"
 FIG = ROOT / "fig"
+PRE = "plan38"                                       # 図のファイル名の頭（砂27 の plan27_final.py が差し替える）
+SUF = {"B": "B", "ω_w": "W"}
 
 
 def density(pos):
@@ -134,7 +136,7 @@ def plots(results):
         ax.set_title(READS[read][0], loc="left", fontsize=11)
     axes[0].legend(loc="upper right", ncol=3, fontsize=9)
     axes[-1].set_xlabel("ステップ（500 ステップ捨てたあと、seed 0）")
-    fig.tight_layout(); fig.savefig(FIG / "plan38_p1_fig19.png", dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / f"{PRE}_p1_fig19.png", dpi=120); plt.close(fig)
 
     # 論文1 図18
     for read in READS:
@@ -150,7 +152,7 @@ def plots(results):
             ax.set_xlim(r["x0"] - 2, r["x1"] + 1); ax.set_ylim(wall.shape[1] / 2 - 10, wall.shape[1] / 2 + 9)
             ax.set_xticks([]); ax.set_yticks([]); ax.set_title(f"t={60 * (k + 1)}", fontsize=9)
         fig.suptitle(f"{READS[read][0]}：60 ステップごと、線は直前 6 ステップの軌跡", fontsize=11)
-        fig.tight_layout(); fig.savefig(FIG / f"plan38_p1_fig18_{'B' if read == 'B' else 'W'}.png", dpi=120); plt.close(fig)
+        fig.tight_layout(); fig.savefig(FIG / f"{PRE}_p1_fig18_{SUF[read]}.png", dpi=120); plt.close(fig)
 
     # 論文3 Fig.2：1 回の移り（端を出る 3 コマ前から 9 コマ）
     for read in READS:
@@ -172,7 +174,7 @@ def plots(results):
             for ax in axes:
                 ax.axvline(r["x0"] + e, color="w", lw=0.6, ls=":")
         fig.suptitle(READS[read][0], fontsize=10)
-        fig.tight_layout(h_pad=0.1); fig.savefig(FIG / f"plan38_p3_fig2_{'B' if read == 'B' else 'W'}.png", dpi=120); plt.close(fig)
+        fig.tight_layout(h_pad=0.1); fig.savefig(FIG / f"{PRE}_p3_fig2_{SUF[read]}.png", dpi=120); plt.close(fig)
 
     # 論文3 Fig.3：集団の位置（1200〜2400 秒）とパワースペクトル、N=1・4・40
     fig, axes = plt.subplots(6, 2, figsize=(11, 8), gridspec_kw=dict(width_ratios=[4, 1]))
@@ -188,7 +190,7 @@ def plots(results):
         a2.plot(fr[1:], np.asarray(r["power"])[1:], color="k", lw=0.8); a2.set_xlim(0, 0.07); a2.set_yticks([])
     axes[-1, 0].set_xlabel("時間（秒）"); axes[-1, 1].set_xlabel("周波数（1/秒）")
     fig.text(0.005, 0.5, "集団の位置（mm、1 サイト＝13 mm）", rotation=90, va="center", fontsize=9)
-    fig.tight_layout(rect=(0.02, 0, 1, 1)); fig.savefig(FIG / "plan38_p3_fig3.png", dpi=120); plt.close(fig)
+    fig.tight_layout(rect=(0.02, 0, 1, 1)); fig.savefig(FIG / f"{PRE}_p3_fig3.png", dpi=120); plt.close(fig)
 
     # 論文3 Fig.4：上位 10 個の周期
     fig, axes = plt.subplots(1, len(READS), figsize=(11, 4), sharey=True)
@@ -201,7 +203,7 @@ def plots(results):
         ax.set_yscale("log"); ax.set_xticks(range(len(NS))); ax.set_xticklabels(NS); ax.set_xlabel("N")
         ax.axhline(100, color="#999", ls=":", lw=1); ax.set_title(READS[read][0], fontsize=10)
     axes[0].set_ylabel("上位 10 個の周期（秒）")
-    fig.tight_layout(); fig.savefig(FIG / "plan38_p3_fig4.png", dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / f"{PRE}_p3_fig4.png", dpi=120); plt.close(fig)
 
     # 論文3 Fig.5：集団の位置と密度
     fig, axes = plt.subplots(1, len(READS), figsize=(11, 4), sharey=True)
@@ -213,7 +215,7 @@ def plots(results):
         for e in (10 * MM, 20 * MM):
             ax.axvline(e, color="#999", ls=":", lw=1)
     axes[0].set_ylabel("半径 50 mm の中のほかの個体の数")
-    fig.tight_layout(); fig.savefig(FIG / "plan38_p3_fig5.png", dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / f"{PRE}_p3_fig5.png", dpi=120); plt.close(fig)
 
     # 論文3 Fig.6：区画に続けていた時間
     fig, axes = plt.subplots(1, len(READS), figsize=(11, 4), sharey=True)
@@ -227,7 +229,7 @@ def plots(results):
         ax.set_xlabel("続けていた時間（秒、7 秒きざみ）"); ax.set_title(READS[read][0], fontsize=10)
         ax.legend(fontsize=9)
     axes[0].set_ylabel("回数（10 シード）")
-    fig.tight_layout(); fig.savefig(FIG / "plan38_p3_fig6.png", dpi=120); plt.close(fig)
+    fig.tight_layout(); fig.savefig(FIG / f"{PRE}_p3_fig6.png", dpi=120); plt.close(fig)
 
 
 if __name__ == "__main__":

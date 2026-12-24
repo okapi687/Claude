@@ -1,11 +1,10 @@
 """
 hand_run.py — 砂40：手元で砂時計（論文2版）を動かして見るためのスクリプト（12/21）
 
-安定して振動する設定（砂40 で選んだもの）を PRESETS に入れてある。1 回動かして、
+既定は 12/25 に決めた設定（砂27、model/hourglass_paper2.py の FINAL）。比べる用に砂40 の wall_w・B も PRESETS に入れてある。1 回動かして、
   1. 区画（左・中央・右）の個体数の積み上げ図（論文1 図19 と同じ形）を PNG で保存
   2. 軌跡つきのアニメーションを GIF で保存（--show なら保存せずに画面に出す）
-する。どのシードでも、はじめから群れのまま規則正しく往復する設定を既定にしている。
-
+する。
 使い方（研究/砂時計/ で）
     py -3.14 scripts/hand_run.py                       # 既定の設定・seed 0・2000 ステップ → fig/hand_run_*.png・.gif
     py -3.14 scripts/hand_run.py --preset B --seed 3   # 設定とシードを変える
@@ -32,7 +31,7 @@ ROOT = HERE.parent                                   # 研究/砂時計/
 MODEL_DIR = ROOT / "model"                           # ← 手元に移したらここを直す
 OUT_DIR = ROOT / "fig"
 sys.path.insert(0, str(MODEL_DIR))
-from hourglass_paper2 import CrabHourglassPaper2, CONDITIONS, region_counts  # noqa: E402
+from hourglass_paper2 import CrabHourglassPaper2, CONDITIONS, FINAL, region_counts  # noqa: E402
 
 for f in ("Yu Gothic", "Meiryo", "MS Gothic", "IPAexGothic", "Noto Sans CJK JP"):
     if f in {x.name for x in matplotlib.font_manager.fontManager.ttflist}:
@@ -42,10 +41,11 @@ for f in ("Yu Gothic", "Meiryo", "MS Gothic", "IPAexGothic", "Noto Sans CJK JP")
 # 緑（P=40・α=0.5）・L=4・容器 30×15・N=40・R_W=2 は共通（砂21・砂24・砂36）
 COMMON = dict(L=4.0, **CONDITIONS["緑"])
 PRESETS = {
+    "final": {k: FINAL[k] for k in ("wall_mode", "wall_dir")},   # 12/25 に決めた設定（砂27）：A・weighted
     "wall_w": dict(wall_dir="nearest", wall_w=1.0),  # 砂36：端で留まって一気に移る。砂40 で 20 シードすべて安定、周期 290（278〜321）
     "B": dict(wall_dir="weighted"),                  # 砂21：今の基準。砂40 で 19/20 安定、周期 284（241〜350）。中央に長くいる
 }
-DEFAULT = "wall_w"
+DEFAULT = "final"
 
 
 def simulate(preset, seed, steps, trail):
