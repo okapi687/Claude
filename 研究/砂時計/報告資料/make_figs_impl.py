@@ -1,4 +1,4 @@
-"""砂時計の実装を説明する図（12/21、先生に見せる説明資料 make_slides_1221.py で使う）。
+"""カニ時計の実装を説明する図（12/21、先生に見せる説明資料 make_slides_1221.py で使う）。
 図はすべて model/hourglass_paper2.py の CrabHourglassPaper2 を実際に作って、その中の値（壁・接線・N_W の表・位置）から描く。
 出力は ./img/impl_*.png
 使い方（研究/砂時計/報告資料/ で）：py -3.14 make_figs_impl.py

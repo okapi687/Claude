@@ -1,8 +1,8 @@
 """
-hourglass_paper2.py — 論文2版の砂時計のモデル（12/6 にまとめ直した）
+hourglass_paper2.py — 論文2版のカニ時計のモデル（12/6 にまとめ直した）
 
 論文2 のベストの設定の相互予期モデル（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best、トーラス）に、
-論文1 の (d) Hourglass Condition（式(10a)(10b)）を足した砂時計のモデル（CrabHourglassPaper2）と、測る関数をまとめたもの。
+論文1 の (d) Hourglass Condition（式(10a)(10b)）を足したカニ時計のモデル（CrabHourglassPaper2）と、測る関数をまとめたもの。
 12/3〜12/6 の `crab_best.py`（CrabBest）と `hourglass_B.py`（CrabHourglassB）をもとにした（`old/` に残してある）。
 12/7 に、もとにするモデルをこのファイルの中のコピー（CrabBestPaper2）から `研究/model/MAM_basic_paper2_best.py` の import に変えた。
 同じ引数・同じ seed なら、SoldierCrabSwarm_paper2_best は CrabSwarmPaper2(**PRESETS["best"]) と、CrabHourglassPaper2 は
@@ -14,13 +14,13 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/砂時計/` で
     - ξ の範囲を [-2απ, 2απ] にする（α 2倍。論文2 p.4「α=0.5 でほぼ全方向」に合わせた読み方。付録の式(3)は [-απ, απ]）
     - Int を四捨五入（round）にする。文面（X ≤ x < X+1）は floor だが、floor だと遷移が平均 (−0.5, −0.5) ずれる
   流れ図どおりのサイト中心の相互予期（計画R）は、先生に確認中の候補なので既定には入れていない。
-  12/8（砂30）に、砂時計のほうにだけ update="flow" で選べるようにした（下の「更新の順番」）。
+  12/8（砂30）に、カニ時計のほうにだけ update="flow" で選べるようにした（下の「更新の順番」）。
   1ステップの流れ（付録の式(1)〜(13)。速度一致はない）
     可能的遷移（式(1)〜(3)） → 人気度（式(4)(5)、1個体1サイト1票） → 相互予期（式(6)〜(9)） → 追従（式(10)）
     → 自由移動（式(11)） → 基本ベクトルを自分の移動で更新（式(12)(13)、q = V_u + ω·v_u）
   論文2 の図3 の3つの条件（CONDITIONS）：青 P=10, α=0.1 ／ 赤 P=40, α=0.2 ／ 緑 P=40, α=0.5
 
-■ 砂時計（CrabHourglassPaper2）：B の読み方（既定）と A の読み方（wall_mode="A"、12/7 の砂23）
+■ カニ時計（CrabHourglassPaper2）：B の読み方（既定）と A の読み方（wall_mode="A"、12/7 の砂23）
   論文1 の式(10a)(10b) は「θ を壁の接線の向きにしてから速度一致」だが、論文2 のモデルには速度一致がないので、
   B：壁の近くの個体は式(13) の v_u の代わりに接線の単位ベクトルを使う（q = V_u + ω·接線）。
   A：全員を式(13) で更新したあと、壁の近くの個体の θ を b か b+π に上書きする（式(10a) の「θ = Rd{b, b+π}」をそのまま θ に入れる）。
@@ -78,18 +78,18 @@ from MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS, COLO
 # CrabSwarmPaper2 に渡すと同じモデルになる設定（MAM_paper2.PRESETS["best"] と同じ）
 BEST = dict(alpha_scale=2, int_mode="round")
 
-# 砂時計の決めた設定（12/25、砂27）：緑・L=4・A（式(13) のあとで θ を接線に上書き）・weighted。容器 30×15・N=40・R_W=2・seq は既定値のまま。
+# カニ時計の決めた設定（12/25、砂27）：緑・L=4・A（式(13) のあとで θ を接線に上書き）・weighted。容器 30×15・N=40・R_W=2・seq は既定値のまま。
 # クラスの既定値（B・random）は、今までのスクリプトの結果が変わらないように残してある。使うときは CrabHourglassPaper2(seed=0, **FINAL)
 FINAL = dict(L=4.0, wall_mode="A", wall_dir="weighted", **CONDITIONS["緑"])
 
 
 # ======================================================================
-# 砂時計
+# カニ時計
 # ======================================================================
 
 class CrabHourglassPaper2(SoldierCrabSwarm_paper2_best):
     """
-    論文2版の砂時計のモデル（B の読み方）。SoldierCrabSwarm_paper2_best の引数（N, L, P, alpha, c, omega, seed）に加えて：
+    論文2版のカニ時計のモデル（B の読み方）。SoldierCrabSwarm_paper2_best の引数（N, L, P, alpha, c, omega, seed）に加えて：
 
     arena_len : int, default 30     容器の中の長さ（x 方向、両端の半円を含む。12/5 までの既定は 90）
     arena_w : int, default 15       容器の中の幅（y 方向）
@@ -502,7 +502,7 @@ if __name__ == "__main__":
         a.run(300); b.run(300)
         same = np.array_equal(a.position, b.position) and np.allclose(a.theta, b.theta)
         ok_all &= same
-        print(f"砂時計 {kw}: CrabHourglassB と同じ = {same}")
+        print(f"カニ時計 {kw}: CrabHourglassB と同じ = {same}")
     m = CrabHourglassPaper2(seed=1, wall_dir="random", wall_mode="A", **CONDITIONS["緑"])
     m.run(300)
     nw = m.near_wall
@@ -523,7 +523,7 @@ if __name__ == "__main__":
     m = CrabHourglassPaper2(seed=1, wall_dir="weighted", update="flow", L=4.0, **CONDITIONS["緑"])
     m.run(300)
     inside = ~m.wall[m.position[:, 0], m.position[:, 1]]
-    print(f"flow の砂時計（緑・weighted・L=4）: 300 ステップ動いた（全員が容器の中 = {bool(inside.all())}、"
+    print(f"flow のカニ時計（緑・weighted・L=4）: 300 ステップ動いた（全員が容器の中 = {bool(inside.all())}、"
           f"ルール {m.move_counts}）")
     m = CrabHourglassPaper2(seed=1, wall_dir="weighted", L=4.0, c_up=3, **CONDITIONS["緑"])
     m.run(300)

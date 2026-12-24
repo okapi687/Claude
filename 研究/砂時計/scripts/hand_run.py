@@ -1,5 +1,5 @@
 """
-hand_run.py — 砂40：手元で砂時計（論文2版）を動かして見るためのスクリプト（12/21）
+hand_run.py — 砂40：手元でカニ時計（論文2版）を動かして見るためのスクリプト（12/21）
 
 既定は 12/25 に決めた設定（砂27、model/hourglass_paper2.py の FINAL）。比べる用に砂40 の wall_w・B も PRESETS に入れてある。1 回動かして、
   1. 区画（左・中央・右）の個体数の積み上げ図（論文1 図19 と同じ形）を PNG で保存
@@ -12,7 +12,7 @@ hand_run.py — 砂40：手元で砂時計（論文2版）を動かして見る�
     py -3.14 scripts/hand_run.py --list                # 設定の一覧
 
 手元のフォルダに移すとき
-  - モデルは model/hourglass_paper2.py（砂時計）と、その中で import する研究/model/MAM_basic_paper2_best.py（もとのモデル）の 2 つが要る
+  - モデルは model/hourglass_paper2.py（カニ時計）と、その中で import する研究/model/MAM_basic_paper2_best.py（もとのモデル）の 2 つが要る
   - 下の MODEL_DIR を、hourglass_paper2.py を置いたフォルダに直す。hourglass_paper2.py の中の
     「parents[2] / "model"」も、MAM_basic_paper2_best.py を置いたフォルダに合わせる
   - 要るのは numpy と matplotlib（GIF は matplotlib と Pillow で作る。ffmpeg は要らない）
@@ -96,7 +96,7 @@ def make_anim(m, hist, preset, seed, trail, every):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="砂時計（論文2版）を手元で動かす")
+    ap = argparse.ArgumentParser(description="カニ時計（論文2版）を手元で動かす")
     ap.add_argument("--preset", default=DEFAULT, choices=list(PRESETS))
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=2000)

@@ -1,7 +1,7 @@
 """
 make_handy_model_html.py — 手元用のモデル（手元用/Model/MAM_clock.py）の動きを説明する HTML を作る（12/25）
 
-出力：手元用/砂時計モデルの説明.html（図も動画のデータも埋め込むので、この 1 ファイルだけで見られる）
+出力：手元用/カニ時計モデルの説明.html（図も動画のデータも埋め込むので、この 1 ファイルだけで見られる）
 見た目・式の書き方・小さな例（4 匹）は、論文2 のベストのモデルの説明を作った
 研究/検証/report_scripts/論文2/make_paper2_best_algo_html.py のものを import して使う（書き換えない）
 使い方（研究/砂時計/ で）：py -3.14 scripts/make_handy_model_html.py
@@ -21,7 +21,7 @@ from Model.MAM_clock import SoldierCrabClock  # noqa: E402
 plt, cell, png = A.plt, A.cell, A.png
 INK, MUTED, GRID, ACCENT = A.INK, A.MUTED, A.GRID, A.ACCENT
 E, SYM, Pk, th = A.E, A.SYM, A.Pk, A.th
-OUT = ROOT / "手元用" / "砂時計モデルの説明.html"
+OUT = ROOT / "手元用" / "カニ時計モデルの説明.html"
 WALL, NEAR = "#4B5563", "#F3D9C6"
 AREA = ["#4C72B0", "#C44E52", "#55A868"]          # 左・中央・右（論文1 図19 と同じ 青・赤・緑）
 BURN, T = 500, 1200                               # 動画：500 ステップ動かしたあとの 1200 ステップ
@@ -135,7 +135,7 @@ def flow():
     el.append('<rect x="30" y="8" width="600" height="492" rx="16" fill="#EFF1F4"/>')
     text(48, 28, "もとのモデル（論文2 の相互予期モデル）", 13.5, 600, MUTED, "start")
     el.append('<rect x="30" y="516" width="600" height="222" rx="16" fill="#FBE9DF"/>')
-    text(48, 536, "砂時計のために足した所（論文1）", 13.5, 600, ACCENT, "start")
+    text(48, 536, "カニ時計のために足した所（論文1）", 13.5, 600, ACCENT, "start")
     rc = A.RULE_C
     steps = [("① 可能的遷移", "全員が、行けそうな場所を P = 40 本ずつ出す", INK), ("② 人気度", "サイトごとに、何匹が行き先にしているかを数える", INK),
              ("③ 相互予期", "一番人気の空きサイトへ、ランダムな順に 1 匹ずつ", rc[0]), ("④ 追従", "動けなかった個体は、③ で空いたサイトへ", rc[1]),
@@ -216,10 +216,10 @@ def build():
     b = "<i>b</i>"
     return f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>砂時計のモデルの説明</title><style>{A.CSS}{A.CSS2}{CSS}</style></head><body>
+<title>カニ時計のモデルの説明</title><style>{A.CSS}{A.CSS2}{CSS}</style></head><body>
 <header><div class="hwrap">
-<div class="eyebrow">ミナミコメツキガニの砂時計（カニ時計）</div>
-<h1 class="serif">砂時計のモデルの説明</h1>
+<div class="eyebrow">ミナミコメツキガニの相互予期モデル</div>
+<h1 class="serif">カニ時計のモデルの説明</h1>
 <p class="lede">細長い容器に入れたカニの群れは、端から端への往復をくり返します。これを再現するモデル
 （<code>Model/MAM_clock.py</code>）が何をしているかを、処理の順に説明します。
 <b>論文2 の相互予期モデル</b>に、<b>論文1 の壁の処理</b>を 1 つ足したものです。</p>
@@ -238,7 +238,7 @@ def build():
 
 <section id="flow">{head["flow"]}<p class="sub">各個体が持っているのは「位置」と「向き θ」だけ</p>
 <figure>{flow()}</figure>
-<p>灰色の部分は論文2 のモデルと同じです。砂時計のために足したのは、<b>動けない壁</b>と、最後の <b>⑦ 壁沿いの処理</b>の 2 つだけです。</p></section>
+<p>灰色の部分は論文2 のモデルと同じです。カニ時計のために足したのは、<b>動けない壁</b>と、最後の <b>⑦ 壁沿いの処理</b>の 2 つだけです。</p></section>
 
 <section id="arena">{head["arena"]}<p class="sub">論文1 (d) Hourglass Condition。大きさは論文1 の図18 から読んだ</p>
 <figure><img src="{fig_arena(m)}" alt="容器の形と、壁の近くの接線の向き"><figcaption>
@@ -269,7 +269,7 @@ def build():
 {SYM([("<b>V</b><sub><i>u</i></sub>", "今動いた向き（長さ 1。動かなかったら 0）"), ("<b>v</b><sub><i>u</i></sub>", "今の基本ベクトルの向き（長さ 1）"), ("<i>ω</i>", "今の向きを保つ重み。ω = 5 なので、向きは急には変わらない")])}
 <figure><img src="{turn}" alt="向きの更新"><figcaption>今の向きから 70° 横に動いたときの例。新しい向きは約 {ang:.0f}° しか曲がりません。</figcaption></figure></section>
 
-<section id="wall">{head["wall"]}<p class="sub">⑦（論文1 式(10a)(10b)）　<span class="tag">砂時計のために足した所</span></p>
+<section id="wall">{head["wall"]}<p class="sub">⑦（論文1 式(10a)(10b)）　<span class="tag">カニ時計のために足した所</span></p>
 <p>壁から距離 2 以内にいる個体だけ、⑥ で決まった向きを捨てて、<b>壁に平行な向き</b>に置き換えます。</p>
 {E([(f"{b} = 一番近い壁のサイトの接線の向き <i>θ<sub>w</sub></i>（同じ距離なら、ランダムに 1 つ）", "10b"), (f"<i>θ</i> = {b} または {b} + π", "10a")])}
 <p>壁に平行な向きは 2 つあります（{b} と、その逆の {b} + π）。どちらにするかは乱数で決めますが、<b>今の向きに近いほうが選ばれやすく</b>なっています。</p>
@@ -285,7 +285,7 @@ def build():
 <tr><td>⑦ のあとの速度一致<br>（論文1）</td><td>全員にかける</td><td>入れない</td><td>もとにした論文2 のモデルに、速度一致がない</td></tr>
 <tr><td>ξ の範囲<br>（論文2 式(3)）</td><td>−απ〜απ</td><td>−2απ〜2απ</td><td>論文2 本文の「α = 0.5 でほぼ全方向」に合わせた</td></tr>
 <tr><td>Int<br>（論文2 式(2)）</td><td>切り捨て</td><td>四捨五入</td><td>切り捨てだと、動きが平均で左下に (0.5, 0.5) ずれる</td></tr></table></div>
-<p>容器の大きさ・壁を見る距離・P・α・L は、砂時計については論文に値が書かれていません。容器は図18 から読み、ほかは試して決めました。</p></section>
+<p>容器の大きさ・壁を見る距離・P・α・L は、カニ時計については論文に値が書かれていません。容器は図18 から読み、ほかは試して決めました。</p></section>
 
 <section id="result">{head["result"]}<p class="sub">論文1 の図18・19 と、論文3（カニ時計の実験）と比べた結果</p>
 <div class="card tw"><table><tr><th>見たところ</th><th>論文</th><th>このモデル</th><th></th></tr>

@@ -1,8 +1,8 @@
 """
-hourglass_paper1.py — 論文1版の砂時計のモデル（12/6）
+hourglass_paper1.py — 論文1版のカニ時計のモデル（12/6）
 
 論文1 の今の一番よい版の相互予期モデル（CrabBestPaper1、トーラス）と、それに論文1 の (d) Hourglass Condition
-（式(10a)(10b)）を足した砂時計のモデル（CrabHourglassPaper1）、測る関数を1つのファイルにまとめたもの。
+（式(10a)(10b)）を足したカニ時計のモデル（CrabHourglassPaper1）、測る関数を1つのファイルにまとめたもの。
 もとのモデルは 12/3 に作った論文1版の `crab_best.py`（コミット 1e63b0e）をそのまま移した。
 同じ引数・同じ seed なら CrabBestPaper1 は CrabSwarmPaper1(**BEST) と同じ軌跡になる
 （確かめ方：`研究/砂時計/` で  py -3.14 model/hourglass_paper1.py ）。
@@ -17,7 +17,7 @@ hourglass_paper1.py — 論文1版の砂時計のモデル（12/6）
   1ステップの流れ（論文1 p.7〜8、図2）
     可能的遷移を作る → 人気度を数える → 相互予期（全員） → 追従（全員） → 自由移動（全員） → 速度一致（式(8)）
 
-■ 砂時計（CrabHourglassPaper1）：論文1 の (d) Hourglass Condition を文面の順番どおりに入れたもの
+■ カニ時計（CrabHourglassPaper1）：論文1 の (d) Hourglass Condition を文面の順番どおりに入れたもの
   論文の記述と実装の対応
   - 「w(x,y)=1 なら壁。個体は w=0 のサイトにしか入れない」
       → 壁のサイトは occupancy を -2 にしておく。相互予期・追従・自由移動はどれも「空き（-1）」のサイトにしか動かない。
@@ -291,7 +291,7 @@ def simulate(n_steps, Ls=10, **kwargs):
 
 
 # ======================================================================
-# 砂時計
+# カニ時計
 # ======================================================================
 
 def make_stadium(S, xa, xb, yc, r):
@@ -327,7 +327,7 @@ def nearest_tangents(wall, theta_w, R_W):
 
 class CrabHourglassPaper1(CrabBestPaper1):
     """
-    論文1版の砂時計のモデル。CrabBestPaper1 の引数（N, L, P, alpha, c, R_Nf, R_M, seed）に加えて：
+    論文1版のカニ時計のモデル。CrabBestPaper1 の引数（N, L, P, alpha, c, R_Nf, R_M, seed）に加えて：
 
     arena_len : int, default 30     容器の中の長さ（x 方向、両端の半円を含む）
     arena_w : int, default 15       容器の中の幅（y 方向）
@@ -489,7 +489,7 @@ def largest_cluster(pos, r=2):
 
 
 if __name__ == "__main__":
-    # もとのモデルが CrabSwarmPaper1(**BEST) と同じ軌跡になるか、砂時計が壁に入らないかを確かめる
+    # もとのモデルが CrabSwarmPaper1(**BEST) と同じ軌跡になるか、カニ時計が壁に入らないかを確かめる
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))     # 研究/
@@ -512,5 +512,5 @@ if __name__ == "__main__":
             m.step()
             inside &= not m.wall[m.position[:, 0], m.position[:, 1]].any()
         ok_all &= inside
-        print(f"砂時計 {kw}: 300 ステップで壁に入った個体なし = {inside}")
+        print(f"カニ時計 {kw}: 300 ステップで壁に入った個体なし = {inside}")
     print("すべて OK" if ok_all else "おかしいものがある")
