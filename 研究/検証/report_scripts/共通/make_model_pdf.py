@@ -1,6 +1,7 @@
 """研究/モデル実装.md から 研究/モデル実装.pdf を作る（12/23）。
 
-使い方：py -3.14 検証/report_scripts/共通/make_model_pdf.py
+使い方：py -3.14 検証/report_scripts/共通/make_model_pdf.py（図を描き直すときは、先に make_model_figs.py）
+「> ○ …」の行は、話題の結論の帯になる（○ △ × ⇒ で色が変わる）。
 Markdown は、この原稿で使っている書き方（見出し・表・箇条書き・コード・図）だけに対応する。PDF にするのに Edge か Chrome を使う。
 """
 import html
@@ -14,29 +15,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]          # 研究/
 SRC, OUT = ROOT / "モデル実装.md", ROOT / "モデル実装.pdf"
 
-# 図の高さの上限（mm）。書いていない図は 80
-HEIGHT = {"fig01_int_bias": 58, "sem_fan": 62, "s1203_flow": 72, "fig05_paper1_follow_chain": 66, "fig36_planN_fig3a": 122,
-          "fig35_planM_fig8": 122, "fig30_planJ_snapshots": 120, "fig56_paper2_fig3bc_30seeds": 100, "fig40_planN_trio": 92}
+# PNG の図の幅（mm）。SVG（make_model_figs.py で作る）は、描いた大きさのまま載せる
+WIDTH = {"fig01_int_bias": 105, "sem_fan": 150}
+MARK = {"○": "ok", "△": "part", "×": "ng", "⇒": "go"}
 
 CSS = """
-@page { size: A4; margin: 16mm 15mm 17mm;
-  @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Yu Gothic", sans-serif; color: #666; } }
-body { font: 9.8pt/1.65 "Yu Gothic Medium", "Yu Gothic", "Meiryo", sans-serif; color: #1c1c1c; margin: 0; }
-h1 { font-size: 19pt; line-height: 1.35; margin: 0 0 4mm; }
-h2 { font-size: 14.5pt; margin: 9mm 0 3mm; padding-bottom: 1mm; border-bottom: 0.4mm solid #1f4e79; color: #1f4e79; }
-h3 { font-size: 11.5pt; margin: 6mm 0 2mm; }
-h1, h2, h3, .lead { break-after: avoid; }
-p { margin: 0 0 2.2mm; } ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; } li { margin-bottom: 0.8mm; }
-table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 4mm; font-size: 8.8pt; line-height: 1.5; }
+@page { size: A4; margin: 15mm 16mm 16mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font: 8.5pt "Yu Gothic", sans-serif; color: #666; } }
+* { box-sizing: border-box; }
+body { font: 500 10.3pt/1.7 "Yu Gothic", "Meiryo", sans-serif; color: #222; margin: 0; line-break: strict; }
+h1 { font-size: 20pt; line-height: 1.35; margin: 0 0 4mm; }
+h2 { font-size: 16pt; margin: 0 0 4mm; padding: 1.5mm 4mm; background: #1f4e79; color: #fff; break-after: avoid; }
+li.todo { list-style: "☐ "; } p + h2, table + h2, section + h2 { margin-top: 8mm; } h2.page { break-before: page; }
+h3 { font-size: 12.5pt; line-height: 1.45; margin: 0 0 2mm; color: #1f4e79; break-after: avoid; }
+section { break-inside: avoid; margin: 0 0 7mm; } section.long { break-inside: auto; }
+p { margin: 0 0 2.2mm; } .lead { break-after: avoid; margin-top: 3mm; } ul, ol { margin: 0 0 2mm; padding-left: 6mm; } li { margin-bottom: 0.7mm; }
+.box { display: flex; gap: 3mm; font-weight: 700; padding: 1.8mm 3.5mm; margin: 0 0 3mm; background: #eef3f8; border-radius: 1mm; break-after: avoid; }
+.box.ok { background: #e6f4ea; } .box.part { background: #fdf3dc; } .box.ng { background: #fbe9e7; }
+.ok .m, td .ok { color: #1e7b3a; } .part .m, td .part { color: #a86400; } .ng .m, td .ng { color: #c0392b; } .go .m { color: #1f4e79; } td .m { font-weight: 700; }
+table { border-collapse: collapse; width: 100%; margin: 1mm 0 3.5mm; font-size: 9.5pt; line-height: 1.5; }
 thead { display: table-header-group; } tr { break-inside: avoid; }
-th, td { border: 0.2mm solid #b8c0c8; padding: 1mm 1.8mm; text-align: left; vertical-align: top; }
-th { background: #e9eff5; }
-code { font-family: Consolas, "Yu Gothic", monospace; font-size: 0.92em; background: #f2f3f5; padding: 0 0.6mm; overflow-wrap: anywhere; }
-pre { background: #f2f3f5; padding: 2.5mm 3mm; margin: 0 0 3mm; font-size: 8.3pt; line-height: 1.5; white-space: pre-wrap; break-inside: avoid; }
-pre code { background: none; padding: 0; }
-figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
-img { max-width: 100%; }
-figcaption { text-align: left; font-size: 8.6pt; line-height: 1.5; color: #333; margin-top: 1mm; }
+th, td { border-bottom: 0.2mm solid #cfd5db; padding: 1.1mm 2mm; text-align: left; vertical-align: top; }
+th { border-bottom: 0.4mm solid #1f4e79; font-weight: 700; } .nw { white-space: nowrap; }
+code { font-family: Consolas, "Yu Gothic", monospace; font-size: 0.92em; background: #f1f3f5; padding: 0 0.7mm; overflow-wrap: anywhere; }
+pre { background: #f1f3f5; padding: 2.5mm 3.5mm; margin: 0 0 2.5mm; font-size: 8.8pt; line-height: 1.5; white-space: pre-wrap; } pre code { background: none; padding: 0; }
+figure { margin: 1mm 0 3mm; text-align: center; break-inside: avoid; } img { max-width: 100%; display: block; margin: 0 auto; }
+figcaption { text-align: left; font-size: 9pt; line-height: 1.55; color: #444; margin-top: 1.2mm; }
 """
 
 
@@ -51,6 +55,7 @@ def inline(s):
 
 def convert(md):
     lines, out, i = md.splitlines(), [], 0
+    opened = False
     while i < len(lines):
         l = lines[i]
         if l.startswith("```"):
@@ -58,7 +63,17 @@ def convert(md):
             out.append("<pre><code>" + html.escape("\n".join(lines[i + 1:j])) + "</code></pre>")
             i = j + 1
         elif m := re.match(r"(#+) (.*)", l):
-            out.append(f"<h{len(m[1])}>{inline(m[2])}</h{len(m[1])}>")
+            n = len(m[1])
+            if opened:
+                out.append("</section>")
+            opened = n == 3
+            if opened:            # ### の話題は、できるだけ1ページに収める。長い一覧（5 章より後の表）は分けてよい
+                out.append("<section>")
+            page = ' class="page"' if n == 2 and m[2][:2] in ("4.", "5.", "6.") else ""
+            out.append(f"<h{n}{page}>{inline(m[2])}</h{n}>")
+            i += 1
+        elif l.startswith("> "):
+            out.append(f'<div class="box {MARK[l[2]]}"><span class="m">{l[2]}</span><span>{inline(l[4:])}</span></div>')
             i += 1
         elif m := re.match(r"!\[(.*?)\]\((.*?)\)", l):
             path = ROOT / m[2]
@@ -66,7 +81,8 @@ def convert(md):
                 raise FileNotFoundError(path)
             cap = lines[i + 2]
             assert cap.startswith("**資料図"), cap
-            out.append(f'<figure><img src="{path.as_uri()}" alt="{html.escape(m[1])}" style="max-height:{HEIGHT.get(path.stem, 80)}mm"><figcaption>{inline(cap)}</figcaption></figure>')
+            style = f' style="width:{WIDTH[path.stem]}mm"' if path.stem in WIDTH else ""
+            out.append(f'<figure><img src="{path.as_uri()}" alt="{html.escape(m[1])}"{style}><figcaption>{inline(cap)}</figcaption></figure>')
             i += 3
         elif l.startswith("|"):
             rows = []
@@ -74,13 +90,15 @@ def convert(md):
                 rows.append([inline(c.strip()) for c in lines[i].strip().strip("|").split("|")])
                 i += 1
             assert len({len(r) for r in rows}) == 1, rows[0]
-            tr = lambda r, t: "<tr>" + "".join(f"<{t}>{c}</{t}>" for c in r) + "</tr>"
+            short = [max(len(re.sub("<.*?>", "", r[k])) for r in rows) <= 13 for k in range(len(rows[0]))]    # 短い列は折り返さない
+            mark = lambda c: re.sub("^([○△×])", lambda m: f'<span class="m {MARK[m[1]]}">{m[1]}</span>', c)
+            tr = lambda r, t: "<tr>" + "".join(f"<{t}{' class=nw' if short[k] else ''}>{mark(c)}</{t}>" for k, c in enumerate(r)) + "</tr>"
             out.append("<table><thead>" + tr(rows[0], "th") + "</thead><tbody>" + "".join(tr(r, "td") for r in rows[2:]) + "</tbody></table>")
         elif m := re.match(r"(- |\d+\. )", l):
             tag, pat = ("ul", r"- ") if l[0] == "-" and l != "---" else ("ol", r"\d+\. ")
             items = []
             while i < len(lines) and re.match(pat, lines[i]):
-                items.append("<li>" + inline(re.sub(pat, "", lines[i], count=1)).replace("[ ] ", "☐ ") + "</li>")
+                items.append(("<li class=todo>" if "[ ] " in lines[i] else "<li>") + inline(re.sub(pat, "", lines[i], count=1).replace("[ ] ", "")) + "</li>")
                 i += 1
             out.append(f"<{tag}>" + "".join(items) + f"</{tag}>")
         else:
@@ -88,7 +106,7 @@ def convert(md):
                 cls = ' class="lead"' if re.fullmatch(r"\*\*[^*]+\*\*", l) else ""
                 out.append(f"<p{cls}>{inline(l)}</p>")
             i += 1
-    return "\n".join(out)
+    return "\n".join(out + ["</section>"] * opened)
 
 
 def browser():

@@ -1,5 +1,5 @@
 """互換用：本体は 論文2/planR_flowchart.py（12/10 に report_scripts/ を分けたときに移した）。
-研究/砂時計/model/hourglass_paper2.py の確かめ（update="flow"）がこの場所から `from planR_flowchart import Flow` するので残している。"""
+研究/カニ時計/model/hourglass_paper2.py の確かめ（update="flow"）がこの場所から `from planR_flowchart import Flow` するので残している。"""
 import importlib.util
 import os
 
