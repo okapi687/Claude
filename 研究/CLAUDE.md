@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `研究/MAM_valid.ipynb` — メインのノートブック。可視化、論文の図の再現、スケールフリー相関の解析。整列度・密度などの評価関数は**ノートブックの中に定義されている**（モデル側ではない）。
   - `研究/MAM_test.ipynb` — 古い動作確認用のノートブック。
   - `研究/論文1_図をつくる.ipynb`・`研究/論文2_図をつくる.ipynb` — 資料用の図を作るノートブック（11/24）。`model/MAM_paper1.py`・`MAM_paper2.py` を使い、図を `研究/資料用の図/論文1/`・`論文2/` に保存する。出力は入れずにコミットしている。最初のセルの `QUICK = True` で、短く動作確認できる。
-  - `研究/モデル実装.pdf`・`研究/モデル実装.md` — 論文1・論文2 の、これまでの検証（図つき）と残っている問題点を1つにまとめたもの（12/23）。全体の状況をつかむときは、まずこれを読む。砂時計は別にまとめるので入れていない。PDF は md から `検証/report_scripts/共通/make_model_pdf.py` で作る（図は同じ場所の `make_model_figs.py`）。直すときは md を直して作り直す。
+  - `研究/モデル実装.pdf`・`研究/モデル実装.md` — 論文1・論文2 の、これまでの検証（図つき）と残っている問題点を1つにまとめたもの（12/23）。全体の状況をつかむときは、まずこれを読む。カニ時計は別にまとめるので入れていない。PDF は md から `検証/report_scripts/共通/make_model_pdf.py` で作る（図は同じ場所の `make_model_figs.py`）。直すときは md を直して作り直す。
   - `研究/検証メモ_2026-11-18〜2026-12-14.md` — ClaudeCode でやった検証（11/18〜12/14）を、テンプレートの形で1つにまとめたもの（12/19）。冒頭に今の状態、最後に検証の残り。
   - `研究/メモのテンプレート.md` — 検証メモ・開発メモの書き方（見出しは「## 日付　何をしたか」、1見出し1検証、目的・モデル・条件・やったこと・結果・分かったこと（⇒）・次にやること・詳しく）。検証メモのファイル名は `検証メモ_<最初の日付>〜<最後の日付>.md`
   - `研究/手元用/` — ユーザーの手元の元の研究フォルダ（Program/Research）に手作業で移すものを置く（12/19）。中の形は元のフォルダと同じ。何をどこへ移すかは `研究/手元用/README.md`。手元向けのものを作ったら、ここに置いて README の表に1行足す。
@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - `report_scripts/`（計画ごとのスクリプト）、`report_data/`（結果）、`report_fig/`（図）。
       - `report_scripts/` は 12/10 に `論文1/`・`論文2/`・`共通/`（両方の論文を扱う計画、計画Z）・`old/`（計画より前のもの、ゼミの指摘への対応）に分けた。新しいスクリプトは、どちらの論文の計画かでこのどれかに置く。
       - スクリプトの中では `HERE` を `report_scripts/`（`__file__` の2つ上）、その1つ上を `検証/`、2つ上を `研究/` として使う（例：`研究/検証/report_scripts/論文1/plan2_grid.py`）。ほかのスクリプトを import するときは、4つのフォルダを `sys.path` に足す（`論文1/planU_stay.py` を参照）。
-      - `report_scripts/planR_flowchart.py` は互換用（本体は `論文2/`）。`研究/砂時計/model/hourglass_paper2.py` がこの場所から import するので、消さない。
+      - `report_scripts/planR_flowchart.py` は互換用（本体は `論文2/`）。`研究/カニ時計/model/hourglass_paper2.py` がこの場所から import するので、消さない。
       - `report_data/` は分けていない（ファイル名が計画の名前で始まるので、計画.md から探せる）。
     - **節の番号（1章 共通、2章 論文1、3章 論文2、4章 計画、0章 現状）はファイルを分けても変えない。** モデルやノートブックが「検証レポート 2.9 節」のように参照している。
     - **このレポート自身の図は `fig17` のようにファイル名の番号で呼ぶ。** 「図3」「図11」のように書いたものは論文の図（混ざらないように 11/22 に決めた）。
@@ -40,7 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - `2_emergenceOfACoherentAndCohesiveSwarm.pdf` と `2_Appendix.pdf`（「論文2」。Murakami et al. 2017, Sci. Rep.）
     - `3_crabsHourglass.pdf`〜`7_informationStructureOfHeterogeneousCriticalityFishSchool.pdf`：カニ（と魚の群れ）に関する関連論文（12/3 にユーザーが足した）。再現の対象ではなく参考
   - `研究/報告資料/` — 先生への報告資料。いちばん上に PowerPoint と先生への質問の md、`scripts/` に作るスクリプトと `base_theme.pptx`、`img/` にスライドの図、`old/` に古いもの。スクリプトは `報告資料/` を `HERE` として使い、スライドはいちばん上に保存する。
-  - `研究/砂時計/` — 砂時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
+  - `研究/カニ時計/` — カニ時計（論文1 の hourglass の設定、`3_crabsHourglass.pdf` など）の資料。ユーザーが置いたもの。**中のファイルは変更・削除・移動しない**（読むのはよい。12/3 に決めた）。
 - ノートブックは 2〜47MB あり、ほとんどが出力（画像・動画）。中身を見るときは、セルのソースだけを Python で取り出す（`json.load` して `cell["source"]` を読む。Windows のコンソールは cp932 なので、出力は UTF-8 のファイルに書き出してから読む）。
 
 ## コードの構成
@@ -67,7 +67,7 @@ swarm.position                                 # (N, 2) の整数座標。S×S �
 | 論文2（速度一致なし） | `MAM_basic_Murakami.py` | 付録の式(1)〜(13)どおり。基本ベクトルの向きを、直前の移動 V と ω で更新する（q = V_u + ω·v_u） |
 
 **論文ごとに分けたファイル（11/24）：** `MAM_paper1.py`（`CrabSwarmPaper1`）と `MAM_paper2.py`（`CrabSwarmPaper2`）。`MAM_basic_v1.py` の処理をそのまま移したもので、同じ引数・同じ seed なら v1 と同じ軌跡になる（`python -m model.MAM_paper1` で確かめられる）。
-論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。砂時計の論文2版（`研究/砂時計/model/hourglass_paper2.py`）は、このクラスを import して使う。**論文2 のモデル評価はこのモデルで終わりにした（12/12）。** 1ステップの処理（アルゴリズム）の説明は `研究/検証/論文2/ベストのモデルのアルゴリズム.html`（`report_scripts/論文2/make_paper2_best_algo_html.py` で作り直せる。12/11 に挙動の説明から作り直した。前の `report_scripts/論文2/make_paper2_best_html.py` は、`報告資料/scripts/make_figs_seminar.py` が図を作るのに読み込むので残してある）。
+論文2 のベストの設定だけを切り替えオプションなしで書いたものが `MAM_basic_paper2_best.py`（`SoldierCrabSwarm_paper2_best`、12/4。12/7 に `MAM_paper2_best.py`・`CrabSwarmPaper2Best` から名前を変え、評価関数を外した）。`PRESETS["best"]` と同じ軌跡になる（`python -m model.MAM_basic_paper2_best`）。カニ時計の論文2版（`研究/カニ時計/model/hourglass_paper2.py`）は、このクラスを import して使う。**論文2 のモデル評価はこのモデルで終わりにした（12/12）。** 1ステップの処理（アルゴリズム）の説明は `研究/検証/論文2/ベストのモデルのアルゴリズム.html`（`report_scripts/論文2/make_paper2_best_algo_html.py` で作り直せる。12/11 に挙動の説明から作り直した。前の `report_scripts/論文2/make_paper2_best_html.py` は、`報告資料/scripts/make_figs_seminar.py` が図を作るのに読み込むので残してある）。
 - どちらも**引数を指定しないと文面どおり**（α そのまま・floor、論文2 は ω 式どおり）。v1 の論文2の既定（round・ω を移動側）とは違うので注意。
 - 読み方の組は `PRESETS` で選ぶ。論文1：`"text"` / `"A"`（α 2倍・round）/ `"B"`（round・移動で速度一致）。論文2：`"text"` / `"murakami"`（round）/ `"best"`（α 2倍・round）。論文2 の図3 の条件は `CONDITIONS`（青・赤・緑）。
 - 評価関数も同じファイルにある（論文1：`polarization1`・`density_grid`（区画）・`density_sliding`・`correlation_function`、論文2：`polarization2`・`density_paper2`、どちらも `simulate`）。
@@ -132,7 +132,7 @@ floor にすると遷移ベクトルが平均 (−0.5, −0.5) だけ左下に�
 - **ユーザーへの回答は、基本的にすべて日本語で書く**（説明・まとめ・質問・作業の途中経過も含む。11/28 に決めた）。コード・ファイル名・論文の英語の引用は、そのままでよい。
 - 変更を試すときは、論文の記述と照らし合わせて**1文ずつ説明できる**形にする（指導教員からの指示）。
 - 本と論文で書いてあることが違うときは、**論文を優先する**（11/21 に決めた）。
-- 論文1・論文2それぞれ別のファイルに分けた（11/24、`MAM_paper1.py`・`MAM_paper2.py`）。先生の答えで設定が決まったら、その設定を既定値か `PRESETS` に入れて最終版にする。**論文2 は 12/12 に、`MAM_basic_paper2_best.py` を最終版として評価を終わりにした**（`MAM_paper2.py` の既定値は文面どおりのまま。残りは `研究/検証/論文2/00_まとめと課題.md` の最後）。このモデルは書き換えない。時計（論文1 の砂時計の設定）と体長の大きい個体の実装は、そのあと。
+- 論文1・論文2それぞれ別のファイルに分けた（11/24、`MAM_paper1.py`・`MAM_paper2.py`）。先生の答えで設定が決まったら、その設定を既定値か `PRESETS` に入れて最終版にする。**論文2 は 12/12 に、`MAM_basic_paper2_best.py` を最終版として評価を終わりにした**（`MAM_paper2.py` の既定値は文面どおりのまま。残りは `研究/検証/論文2/00_まとめと課題.md` の最後）。このモデルは書き換えない。時計（論文1 のカニ時計の設定）と体長の大きい個体の実装は、そのあと。
 - 試した内容と結果は `開発メモ.md` の一番上に日付付きで書き足す。同じことを二度試さないよう、試す前にメモで確認する。
 - **コード・スクリプト・レポートなどを編集したら、その作業の中で必ず `開発メモ.md` も更新する**（後回しにしない）。
   - 日付のメモ（`## 11/20` のような見出し）に、やったことと結果（⇒ の行）を書く。

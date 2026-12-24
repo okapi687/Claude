@@ -1,6 +1,6 @@
-"""ゼミ資料（make_slides_seminar.py）の砂時計の図を作る。出力は ./img/sem_hg_*.png・sem_hg_movie.gif
-砂時計のモデルは 研究/砂時計/model/hourglass_paper2.py の CrabHourglassPaper2（読むだけ。砂時計フォルダの中は変えない）。
-設定は砂時計の今の基準（砂21・砂24・砂28）：論文2版（論文2 のベストの設定、α 2倍・round）、緑 P=40・α=0.5、L=4、
+"""ゼミ資料（make_slides_seminar.py）のカニ時計の図を作る。出力は ./img/sem_hg_*.png・sem_hg_movie.gif
+カニ時計のモデルは 研究/カニ時計/model/hourglass_paper2.py の CrabHourglassPaper2（読むだけ。カニ時計フォルダの中は変えない）。
+設定はカニ時計の今の基準（砂21・砂24・砂28）：論文2版（論文2 のベストの設定、α 2倍・round）、緑 P=40・α=0.5、L=4、
 容器 30×15・N=40、壁を見る近傍 R_W=2、読み方 B、b と b+π は weighted。初期配置は容器の中にランダム。
 
 (1) sem_hg_wall.png   壁の原理の図：容器のサイト（壁・床・壁を見る近傍 N_W）と、壁の近くの1匹の向きの決め方
@@ -25,7 +25,7 @@ from matplotlib.patches import FancyArrowPatch, Rectangle
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 報告資料/（12/10 にスクリプトを scripts/ へ移した）
 KEN = os.path.dirname(HERE)
 sys.path.insert(0, KEN)                                         # model.MAM_basic_paper2_best を読むため
-sys.path.insert(0, os.path.join(KEN, "砂時計", "model"))
+sys.path.insert(0, os.path.join(KEN, "カニ時計", "model"))
 from hourglass_paper2 import CrabHourglassPaper2, region_counts, swarm_position  # noqa: E402
 
 OUT = os.path.join(HERE, "img")
