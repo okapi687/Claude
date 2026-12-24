@@ -1,5 +1,5 @@
 """
-MAM_hourglass.py — 砂時計（カニ時計）のモデルの決定版（12/25）
+MAM_clock.py — 砂時計（カニ時計）のモデルの決定版（12/25）
 
 論文2 の相互予期モデル（速度一致なし・今のベストの設定）に、論文1 の (d) Hourglass Condition
 （壁と式(10a)(10b)）を足したもの。先生と話して1つに決めた設定だけを書いてあり、切り替えオプションはない。
@@ -29,8 +29,8 @@ MAM_hourglass.py — 砂時計（カニ時計）のモデルの決定版（12/25
   群れは1つの塊のまま、20 シードすべてで安定して往復する。往復の周期は 274 ステップ。
 
 使い方
-    from Model.MAM_hourglass import SoldierCrabHourglass
-    swarm = SoldierCrabHourglass(seed=0)
+    from Model.MAM_clock import SoldierCrabClock
+    swarm = SoldierCrabClock(seed=0)
     history = swarm.run(2000, record_history=True)     # 位置の履歴 (2001, N, 2)
     swarm.wall                                         # 壁のサイト (S, S)。True が壁
     swarm.x0, swarm.x1                                 # 容器の左端と右端の x。3等分すると 左・中央・右 の区画
@@ -38,7 +38,7 @@ MAM_hourglass.py — 砂時計（カニ時計）のモデルの決定版（12/25
 import numpy as np
 
 
-class SoldierCrabHourglass:
+class SoldierCrabClock:
     """
     砂時計のモデル（決定版）
 

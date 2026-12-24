@@ -5,7 +5,8 @@
 
 | ここにあるもの | 移し先（元のフォルダの中） | 中身 |
 |---|---|---|
-| `Model/MAM_hourglass.py` | `Model/MAM_hourglass.py`（新しいファイル） | 砂時計のモデルの決定版（`SoldierCrabHourglass`）。A・weighted・緑・L=4・30×15・N=40 が既定値。切り替えオプションはなく、numpy だけで動く |
+| `Model/MAM_clock.py` | `Model/MAM_clock.py`（新しいファイル） | 砂時計のモデルの決定版（`SoldierCrabClock`）。A・weighted・緑・L=4・30×15・N=40 が既定値。切り替えオプションはなく、numpy だけで動く |
+| `砂時計モデルの説明.html` | どこでもよい（この 1 ファイルだけで見られる） | モデルが何をしているかの説明。動く図・1ステップの流れ・壁の処理・論文と違うところ・使い方。`研究/砂時計/` で `py -3.14 scripts/make_handy_model_html.py` を動かすと作り直せる |
 
 - `model/hourglass_paper2.py` の `FINAL` と同じ引数・同じ seed なら、同じ軌跡になる（確かめ方：`研究/砂時計/` で `py -3.14 scripts/check_handy_model.py`）
 - 測る関数（区画の個体数・集団の位置など）と図を描く関数は入れていない

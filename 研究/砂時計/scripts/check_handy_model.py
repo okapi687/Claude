@@ -1,5 +1,5 @@
 """
-check_handy_model.py — 手元用のモデル（手元用/Model/MAM_hourglass.py）が、hourglass_paper2.py の FINAL と
+check_handy_model.py — 手元用のモデル（手元用/Model/MAM_clock.py）が、hourglass_paper2.py の FINAL と
 同じ軌跡になるかを確かめる（12/25）。使い方（研究/砂時計/ で）：py -3.14 scripts/check_handy_model.py
 """
 import sys
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "model"))
 sys.path.insert(0, str(ROOT / "手元用"))
 from hourglass_paper2 import CrabHourglassPaper2, FINAL  # noqa: E402
-from Model.MAM_hourglass import SoldierCrabHourglass  # noqa: E402
+from Model.MAM_clock import SoldierCrabClock  # noqa: E402
 
 cases = [(dict(seed=s), 2000) for s in range(5)]
 cases += [(dict(seed=1, N=n), 1000) for n in (1, 2, 8, 16)]
@@ -21,7 +21,7 @@ cases += [(dict(seed=2, N=150), 300), (dict(seed=2, P=10, alpha=0.1, L=6.0), 100
 
 def check(case):
     kw, T = case
-    a = SoldierCrabHourglass(**kw)
+    a = SoldierCrabClock(**kw)
     b = CrabHourglassPaper2(**{**FINAL, **kw})
     ok = np.array_equal(a.wall, b.wall)
     rules = np.zeros(4, int)
