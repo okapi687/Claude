@@ -1,9 +1,9 @@
 """
-make_handy_model_html.py — 手元用のモデル（手元用/Model/MAM_clock.py）の動きを説明する HTML を作る（12/25）
+make_handy_model_html.py — 手元用のモデル（研究/手元用/Model/MAM_clock.py）の動きを説明する HTML を作る（12/25）
 
-出力：手元用/カニ時計モデルの説明.html（図も動画のデータも埋め込むので、この 1 ファイルだけで見られる）
+出力：研究/手元用/カニ時計モデルの説明.html（図も動画のデータも埋め込むので、この 1 ファイルだけで見られる）
 見た目・式の書き方・小さな例（4 匹）は、論文2 のベストのモデルの説明を作った
-研究/検証/report_scripts/論文2/make_paper2_best_algo_html.py のものを import して使う（書き換えない）
+研究/モデル検証/検証/report_scripts/論文2/make_paper2_best_algo_html.py のものを import して使う（書き換えない）
 使い方（研究/カニ時計/ で）：py -3.14 scripts/make_handy_model_html.py
 """
 import base64
@@ -15,15 +15,15 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "手元用"))
-sys.path.insert(0, str(ROOT.parent / "検証" / "report_scripts" / "論文2"))
+sys.path.insert(0, str(ROOT.parent / "手元用"))
+sys.path.insert(0, str(ROOT.parent / "モデル検証" / "検証" / "report_scripts" / "論文2"))
 import make_paper2_best_algo_html as A  # noqa: E402
 from Model.MAM_clock import SoldierCrabClock  # noqa: E402
 
 plt, cell, png = A.plt, A.cell, A.png
 INK, MUTED, GRID, ACCENT = A.INK, A.MUTED, A.GRID, A.ACCENT
 E, SYM, Pk, th = A.E, A.SYM, A.Pk, A.th
-OUT = ROOT / "手元用" / "カニ時計モデルの説明.html"
+OUT = ROOT.parent / "手元用" / "カニ時計モデルの説明.html"
 WALL, NEAR = "#4B5563", "#F3D9C6"
 AREA = ["#4C72B0", "#C44E52", "#55A868"]          # 左・中央・右（論文1 図19 と同じ 青・赤・緑）
 BURN, T = 500, 1200                               # 動画：500 ステップ動かしたあとの 1200 ステップ

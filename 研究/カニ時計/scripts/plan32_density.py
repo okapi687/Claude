@@ -27,7 +27,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/カニ時計/
 sys.path.insert(0, str(ROOT / "model"))
-sys.path.insert(0, str(ROOT.parent))                 # 研究/（model.MAM_basic_paper2_best）
+sys.path.insert(0, str(ROOT.parent / "モデル検証"))   # 研究/モデル検証/（model.MAM_basic_paper2_best）
 from hourglass_paper2 import CrabHourglassPaper2, CONDITIONS, largest_cluster  # noqa: E402
 from model.MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best  # noqa: E402
 

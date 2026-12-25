@@ -1,6 +1,6 @@
 """カニ時計の説明資料（PowerPoint）：12/19 に「実装 → 試したこと（問題 → 試したこと → 結果）→ 結果」の流れで作り直した。
 中身は 12/8 の資料（make_slides_1208.py、砂1〜砂30 をやった順に並べたもの）と同じ計画・同じ数値で、並べ方だけを変えた。
-引数: 出力 pptx（省略すると ./2026-12-19_砂時計の説明.pptx）
+引数: 出力 pptx（省略すると ./old/2026-12-19_砂時計の説明.pptx）
 - 部品（slide・table・box など）は make_slides.py、計画1枚のスライド（plan）と章の扉（section）は make_slides_1208.py のものを使う
 - 図：../fig/*.png、../paper/論文1の図/、./img/（切り出しは make_slides.make_crops・make_slides_1208.make_crops2 で作る）
 - 数値はすべて ../計画.md と ../検証/00〜07 のメモから写した（スライドで新しく計算した値はない）
@@ -66,7 +66,7 @@ def build():
     # ================================================================ 1. 基本的な実装
     section("1. 基本的な実装", "元のモデル（論文2 のベストの設定）から足したこと")
 
-    s = slide("元のモデルと、カニ時計で足したこと", "元：研究/model/MAM_basic_paper2_best.py（α 2倍・round・ω=5・人気度は1個体1票）", "実装")
+    s = slide("元のモデルと、カニ時計で足したこと", "元：研究/モデル検証/model/MAM_basic_paper2_best.py（α 2倍・round・ω=5・人気度は1個体1票）", "実装")
     table(s, [["1ステップの処理（論文2 付録）", "元のモデル", "カニ時計で足したこと・変えたこと"],
               ["場", "50×50 のトーラス", "両端が半円の容器 30×15（論文1 図18 から読んだ）。外は壁"],
               ["初期配置", "場の中にランダム", "容器の中にランダム（N=40、論文1 図19）"],
@@ -445,6 +445,6 @@ if __name__ == "__main__":
     M.make_crops()
     B.make_crops2()
     build()
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "2026-12-19_砂時計の説明.pptx")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "old", "2026-12-19_砂時計の説明.pptx")
     prs.save(out)
     print(f"{M.PAGE[0]} 枚：{out}")

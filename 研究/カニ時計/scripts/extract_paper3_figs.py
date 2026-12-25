@@ -1,5 +1,5 @@
 """
-extract_paper3_figs.py — 論文3（paper/3_crabsHourglass.pdf）の図2〜6 を、ページを画像にして切り出す（12/21、砂38 の報告資料用）
+extract_paper3_figs.py — 論文3（研究/paper/3_crabsHourglass.pdf）の図2〜6 を、ページを画像にして切り出す（12/21、砂38 の報告資料用）
 
 ページを 200 dpi で画像にし、図の位置（ページに対する割合で手で決めた）で切り出す。出力は paper/論文3の図/fig2〜fig6.png
 使い方（研究/カニ時計/ で）：py -3.14 scripts/extract_paper3_figs.py
@@ -19,7 +19,7 @@ BOXES = {"fig2": (2, 0.135, 0.515, 0.44, 0.93),
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    doc = fitz.open(ROOT / "paper" / "3_crabsHourglass.pdf")
+    doc = fitz.open(ROOT.parent / "paper" / "3_crabsHourglass.pdf")
     for name, (pg, l, t, r, b) in BOXES.items():
         page = doc[pg]
         w, h = page.rect.width, page.rect.height

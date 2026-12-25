@@ -2,7 +2,7 @@
 crab_best.py — 砂時計のもとにする相互予期モデル（論文2 のベストの設定、12/3 時点）
 
 論文1 より論文2 のほうが論文の図によく合っているので、論文2 のモデルをもとにする（12/3 にユーザーが決めた）。
-`研究/model/MAM_paper2.py` の CrabSwarmPaper2 から、PRESETS["best"] で使う処理だけを取り出して1つにまとめたもの。
+`研究/モデル検証/model/MAM_paper2.py` の CrabSwarmPaper2 から、PRESETS["best"] で使う処理だけを取り出して1つにまとめたもの。
     alpha_scale=2, int_mode="round"
 （omega_on="principal"・dedupe_votes=True・spv_mode="int_vector"・static_vacancy=True・tiebreak="angle" は
  CrabSwarmPaper2 の既定値＝付録の文面どおりのまま）
@@ -294,7 +294,7 @@ if __name__ == "__main__":
     # 元の CrabSwarmPaper2(**PRESETS["best"]) と同じ軌跡になるかを確かめる
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # 研究/
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "モデル検証"))     # 研究/モデル検証/
     from model.MAM_paper2 import CrabSwarmPaper2, PRESETS
 
     assert PRESETS["best"] == BEST, "MAM_paper2 の PRESETS['best'] が変わっている"
