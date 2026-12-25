@@ -6,6 +6,7 @@
 
 | 場所 | 中身 |
 |---|---|
+| `カニ時計.pdf`・`カニ時計.md` | **これまでの検証と今後の課題のまとめ（12/25）。全体をつかむときは、まずこれを読む。** 直すときは md を直して `scripts/make_summary_pdf.py` で作り直す（図は `make_summary_figs.py`、`fig/summary/`） |
 | `計画.md` | これまでの計画（砂1〜砂9）と今後の計画（砂10〜）。目標・一覧・計画ごとの目的・やったこと・結果 |
 | `model/hourglass_paper1.py` | **論文1版**（12/7 から進めていない）：論文1 の今の一番よい版（CrabBestPaper1）＋カニ時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
 | `model/hourglass_paper2.py` | **論文2版**（12/7 から、これで完成させる。計画は `計画.md` の砂21〜）：論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best を import、12/7 から）＋カニ時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
