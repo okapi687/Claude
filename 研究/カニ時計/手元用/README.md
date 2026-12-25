@@ -5,7 +5,7 @@
 
 | ここにあるもの | 移し先（元のフォルダの中） | 中身 |
 |---|---|---|
-| `Model/MAM_clock.py` | `Model/MAM_clock.py`（新しいファイル） | カニ時計のモデルの決定版（`SoldierCrabClock`）。A・weighted・緑・L=4・30×15・N=40 が既定値。切り替えオプションはなく、numpy だけで動く |
+| `Model/MAM_clock.py` | `Model/MAM_clock.py`（新しいファイル） | カニ時計のモデルの決定版（`SoldierCrabClock`）。A・weighted・緑・L=4・30×15・N=40 が既定値。切り替えオプションはなく、numpy だけで動く。容器の大きさは `arena_len`・`arena_w` で変えられる |
 | `MAM_clock_図をつくる.ipynb` | いちばん上（`Model/` と同じ階層。新しいファイル） | カニ時計の動画（MP4）・スナップショット・振動しているかの図（区画の個体数と往復の周期）を作る。保存先は `Data/output/カニ時計/`。`Model/MAM_clock.py` が要る |
 | `カニ時計モデルの説明.html` | どこでもよい（この 1 ファイルだけで見られる） | モデルが何をしているかの説明。動く図・1ステップの流れ・壁の処理・論文と違うところ・使い方。`研究/カニ時計/` で `py -3.14 scripts/make_handy_model_html.py` を動かすと作り直せる |
 
