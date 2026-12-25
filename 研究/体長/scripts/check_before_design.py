@@ -5,7 +5,7 @@ check_before_design.py — 体長の異なる個体の実装案のための下�
   1. 1個体が票を入れるサイトの数（P・L を変えたとき。壁とほかの個体は考えない）
   2. 処理の順番が効く余地：相互予期で、一番人気の候補を先に取られて2番目以降に動いた個体の割合
   3. 2×2 の体が入れる候補の割合（1×1 の群れの中で、1匹だけ 2×2 だったとしたら）
-使い方（研究/カニ時計/ で）： py -3.14 体長/scripts/check_before_design.py
+使い方（研究/ で）： py -3.14 体長/scripts/check_before_design.py
 """
 import sys
 import time
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]                                # 研究/カニ時計/
+ROOT = HERE.parents[1] / "カニ時計"                   # 研究/カニ時計/
 sys.path.insert(0, str(ROOT / "model"))
 from hourglass_paper2 import CONDITIONS, FINAL, CrabHourglassPaper2  # noqa: E402
 

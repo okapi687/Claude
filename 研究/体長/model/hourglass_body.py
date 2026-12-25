@@ -5,14 +5,14 @@ hourglass_body.py — 体長の異なる個体を混ぜるカニ時計のモデ�
 体長の異なる個体の処理は、計画（体長/計画.md の「体N」）を決めてから、このファイルに書く。
 土台のモデル（研究/カニ時計/model/hourglass_paper2.py）は書き換えない。
 
-使い方（研究/カニ時計/ で）： py -3.14 体長/model/hourglass_body.py     今のモデルと同じ軌跡かを確かめる
+使い方（研究/ で）： py -3.14 体長/model/hourglass_body.py     今のモデルと同じ軌跡かを確かめる
 """
 import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "model"))     # 研究/カニ時計/model/
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "カニ時計" / "model"))     # 研究/カニ時計/model/
 from hourglass_paper2 import FINAL, CrabHourglassPaper2  # noqa: E402
 
 
