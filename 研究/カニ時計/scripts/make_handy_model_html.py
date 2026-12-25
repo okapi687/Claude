@@ -8,9 +8,11 @@ make_handy_model_html.py — 手元用のモデル（手元用/Model/MAM_clock.p
 """
 import base64
 import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
+from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "手元用"))
@@ -48,9 +50,33 @@ def fig_arena(m):
     ax.annotate("", (x0, ylo - 0.9), (m.x1, ylo - 0.9), arrowprops=dict(arrowstyle="<->", color=MUTED))
     ax.text((x0 + m.x1) / 2, ylo - 1.3, "長さ 30", ha="center", va="top", color=MUTED)
     ax.annotate("", (m.x1 + 2.6, yc - 7.5), (m.x1 + 2.6, yc + 7.5), arrowprops=dict(arrowstyle="<->", color=MUTED))
-    ax.text(m.x1 + 3, yc, "幅 15", va="center", color=MUTED)
+    ax.text(m.x1 + 3, yc, "幅 15\n（床は 14）", va="center", color=MUTED)
     ax.set_xlim(x0 - 2.2, m.x1 + 5.5); ax.set_ylim(ylo - 2.8, yhi + 1.8); ax.set_aspect("equal"); ax.axis("off")
     return png(fig)
+
+
+SIZES = [(30, 15), (60, 15), (60, 30)]              # 大きさを変えた例（どれも N=40）
+
+
+def fig_sizes():
+    """同じ縮尺で並べた容器と、BURN ステップ後の 40 匹。返り値：画像と、床のマスの数"""
+    fig, axes = plt.subplots(1, 3, figsize=(10, 2.9), gridspec_kw=dict(width_ratios=[a + 3 for a, _ in SIZES]))
+    floors = []
+    for ax, (a, w) in zip(axes, SIZES):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")               # 床の幅の知らせは、ここでは出さない
+            m = SoldierCrabClock(seed=0, arena_len=a, arena_w=w)
+        m.run(BURN)
+        yc = (m.S - 1) / 2
+        ax.imshow(m.wall.T, origin="lower", cmap=ListedColormap(["white", WALL]), vmin=0, vmax=1)
+        ax.scatter(*m.position.T, s=5, color=INK, lw=0)
+        for e in (1, 2):
+            ax.axvline(m.x0 + e * a / 3, color=MUTED, lw=0.8, ls=(0, (4, 3)))
+        ax.set_xlim(m.x0 - 1.5, m.x1 + 1.5); ax.set_ylim(yc - w / 2 - 1.5, yc + w / 2 + 1.5); ax.axis("off")
+        ax.set_title(f"{a}×{w}", fontsize=11)
+        floors.append(int((~m.wall).sum()))
+    fig.tight_layout()
+    return png(fig), floors
 
 
 def fig_transitions():
@@ -211,9 +237,11 @@ def build():
                      WALL=str(m.wall.astype(int).tolist()).replace(" ", "")).items():
         js = js.replace(f"__{k}__", str(v))
     nav = [("top", "動くところ"), ("flow", "1ステップの流れ"), ("arena", "容器と壁"), ("trans", "行けそうな場所を出す"), ("move", "動く"),
-           ("turn", "向きの更新"), ("wall", "壁沿いの処理"), ("diff", "論文と違うところ"), ("result", "合う所・合わない所"), ("use", "使い方と値")]
+           ("turn", "向きの更新"), ("wall", "壁沿いの処理"), ("diff", "論文と違うところ"), ("result", "合う所・合わない所"), ("use", "使い方と値"), ("size", "容器の大きさを変える")]
     head = {k: f'<h2><span class="badge">{i}</span>{t}</h2>' for i, (k, t) in enumerate(nav)}
     b = "<i>b</i>"
+    sizes, floors = fig_sizes()
+    size_rows = "".join(f'<tr><td>{a}×{w}</td><td class="v">{f}</td><td class="v">{round(40 * f / floors[0])}</td></tr>' for (a, w), f in zip(SIZES, floors))
     return f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>カニ時計のモデルの説明</title><style>{A.CSS}{A.CSS2}{CSS}</style></head><body>
@@ -244,7 +272,8 @@ def build():
 <figure><img src="{fig_arena(m)}" alt="容器の形と、壁の近くの接線の向き"><figcaption>
 <span class="chip" style="background:{WALL}"></span>壁　<span class="chip" style="background:{NEAR}"></span>壁から距離 2 以内のサイト（⑦ の対象）。中の短い線は、一番近い壁に平行な向き（接線）。</figcaption></figure>
 <ul class="pts"><li>1 マス（サイト）に入れるのは 1 匹だけです。壁のサイトには誰も入れません。</li>
-<li>容器は長さ 30・幅 15 で、両端は半円です。中に 40 匹を入れます。</li>
+<li>容器は長さ 30・幅 15 で、両端は半円です。マスの並びの都合で、実際の床の幅は 14 マスになります。中に 40 匹を入れます。</li>
+<li>大きさは変えられます（<a href="#size">容器の大きさを変える</a>）。壁の接線の向きと、左・中央・右の区画（長さの 3 等分）も一緒に変わります。</li>
 <li>壁のサイトには、それぞれ接線の向き <i>θ<sub>w</sub></i> を決めておきます。容器の中心線から壁へ向かう向きに、垂直な向きです。</li></ul></section>
 
 <section id="trans">{head["trans"]}<p class="sub">① 可能的遷移（論文2 付録 式(1)〜(4)）</p>
@@ -308,7 +337,8 @@ swarm.position      # 今の位置 (40, 2)
 swarm.theta         # 今の向き (40,)
 swarm.last_rule     # 直前に使ったルール（0 相互予期 / 1 追従 / 2 自由移動 / 3 留まる）
 swarm.near_wall     # 直前に壁の処理を受けた個体
-swarm.wall          # 壁のサイト（True が壁）</code></pre></div>
+swarm.wall          # 壁のサイト（True が壁）
+swarm.floor_w       # 実際の床の幅（一番広い所のマスの数）</code></pre></div>
 <div class="card tw"><table><tr><th>引数</th><th>記号</th><th>既定値</th><th>意味</th></tr>
 <tr><td><code>N</code></td><td>N</td><td class="v">40</td><td>個体数</td></tr>
 <tr><td><code>L</code></td><td>L</td><td class="v">4</td><td>基本ベクトルの長さ。1 ステップで動ける最大の距離</td></tr>
@@ -316,9 +346,19 @@ swarm.wall          # 壁のサイト（True が壁）</code></pre></div>
 <tr><td><code>alpha</code></td><td>α</td><td class="v">0.5</td><td>候補の向きの散らばり。論文の値のまま渡す（中で 2 倍にする）</td></tr>
 <tr><td><code>c</code></td><td>c</td><td class="v">2</td><td>相互予期に必要な票の数</td></tr>
 <tr><td><code>omega</code></td><td>ω</td><td class="v">5</td><td>今の向きを保つ重み</td></tr>
-<tr><td><code>arena_len</code>, <code>arena_w</code></td><td>—</td><td class="v">30, 15</td><td>容器の長さと幅。長さ ≧ 幅にする。片方だけが奇数だと、床の幅は 1 マス狭くなる（30×15 も床の幅は 14）</td></tr>
+<tr><td><code>arena_len</code>, <code>arena_w</code></td><td>—</td><td class="v">30, 15</td><td>容器の長さと幅（<a href="#size">次の節</a>）</td></tr>
 <tr><td><code>R_W</code></td><td>N<sub>W</sub></td><td class="v">2</td><td>壁の処理を受ける距離</td></tr>
 <tr><td><code>seed</code></td><td>—</td><td class="v">None</td><td>乱数シード。同じ値なら同じ動きになる</td></tr></table></div></section>
+
+<section id="size">{head["size"]}<p class="sub">引数 arena_len（長さ）と arena_w（幅）</p>
+<div class="card" style="padding:0;overflow:hidden"><pre style="border:0"><code>swarm = SoldierCrabClock(seed=0, arena_len=60, arena_w=30)     # 長さ 60、幅 30</code></pre></div>
+<figure><img src="{sizes}" alt="大きさの違う3つの容器"><figcaption>同じ縮尺で並べた 3 つの容器。どれも 40 匹で、{BURN} ステップ動かしたところです（seed 0）。点線は 3 つの区画の境目。</figcaption></figure>
+<ul class="pts"><li><b>長いほうを <code>arena_len</code> に入れます。</b>幅を長さより大きくすると、エラーで止まります。</li>
+<li><b>長さと幅は、両方とも偶数か、両方とも奇数にします。</b>片方だけが奇数だと、床の幅が指定より 1 マス狭くなります。そのときは「床の幅は 14 マスになります」のように知らせが出ます。</li>
+<li>既定の 30×15 も床の幅は 14 ですが、検証は全部この形でしているので、そのまま使います（知らせも出ません）。</li></ul>
+<p><b>大きさを変えて比べるときは、個体数にも気をつけてください。</b>40 匹のまま容器だけを広げると、混み具合も一緒に変わります。混み具合を 30×15 とそろえるときの個体数は、次のとおりです。</p>
+<div class="card tw"><table><tr><th>容器</th><th>床のマスの数</th><th>混み具合をそろえる個体数</th></tr>{size_rows}</table></div>
+<p>このページの結果（周期 274 など）は、30×15・40 匹のときのものです。ほかの大きさで同じように往復するとは限りません。</p></section>
 </main></div>
 <footer>論文1：1_robustSwarmOfSoldierCrabs.pdf　論文2：Murakami et al. 2017 と付録 S1　論文3：カニ時計（3_crabsHourglass.pdf）<br>
 2026/12/25 作成。動画と図は、このモデルを動かして描いた。小さな例は論文2 の図1(b) にならって作ったもの。</footer>
