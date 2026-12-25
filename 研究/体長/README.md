@@ -8,4 +8,4 @@
 | `開発メモ.md` | 作業の記録（新しい日付が上） |
 | `実装案.md` | 案の一覧・決めごと・調べる順番（12/24）。計画は、ここから `計画.md` に体1〜体6 として書いた |
 | `model/hourglass_body.py` | **体長の異なる個体を混ぜるモデル `CrabHourglassBody`**（12/25、体1）。大きいカニの基本の形は 2×2 ＋ 先に処理。決まりはファイルの冒頭。土台の `研究/カニ時計/model/hourglass_paper2.py` を import して使う。`py -3.14 体長/model/hourglass_body.py` で、土台と同じ軌跡かを確かめられる |
-| `scripts/`・`data/` | スクリプトと結果（`研究/` で `py -3.14 体長/scripts/<名前>.py`）。`check_before_design.py` は実装案の前の下調べ、`check_body_model.py` はモデルの確かめ（約 30 秒。モデルを直したら必ず動かす） |
+| `scripts/`・`data/` | スクリプトと結果（`研究/` で `py -3.14 体長/scripts/<名前>.py`）。`check_before_design.py` は実装案の前の下調べ、`check_body_model.py` はモデルの確かめ（約 30 秒。モデルを直したら必ず動かす）、`movie_body.py` は動きを見る動画（`fig/movie_*.gif`、数秒で作り直せるので Git には入れない） |
