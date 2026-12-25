@@ -1,9 +1,9 @@
 """論文2 のベストのモデル（model/MAM_basic_paper2_best.py）の挙動を説明する HTML を作る（12/4）。
 
-出力：研究/検証/論文2/ベストのモデルの挙動.html（図は base64 で埋め込むので、この1ファイルだけで見られる）
+出力：研究/モデル検証/検証/論文2/ベストのモデルの挙動.html（図は base64 で埋め込むので、この1ファイルだけで見られる）
 新しい図はこのスクリプトでモデルを回して描く（seed 0、1シード）。10シードの集計値と fig36・fig38・fig39 は
 計画N（論文2/α2倍_全図の再現.md）の結果をそのまま使う。
-実行：python 研究/検証/report_scripts/論文2/make_paper2_best_html.py（1〜2分）
+実行：python 研究/モデル検証/検証/report_scripts/論文2/make_paper2_best_html.py（1〜2分）
 """
 import base64
 import io

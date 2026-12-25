@@ -25,7 +25,7 @@ from matplotlib.patches import FancyArrowPatch, Rectangle
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 報告資料/（12/10 にスクリプトを scripts/ へ移した）
 KEN = os.path.dirname(HERE)
 sys.path.insert(0, KEN)                                         # model.MAM_basic_paper2_best を読むため
-sys.path.insert(0, os.path.join(KEN, "カニ時計", "model"))
+sys.path.insert(0, os.path.join(os.path.dirname(KEN), "カニ時計", "model"))
 from hourglass_paper2 import CrabHourglassPaper2, region_counts, swarm_position  # noqa: E402
 
 OUT = os.path.join(HERE, "img")

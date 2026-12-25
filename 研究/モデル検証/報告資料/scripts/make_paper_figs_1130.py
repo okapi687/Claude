@@ -5,7 +5,7 @@ import os
 import pymupdf
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 報告資料/（12/10 にスクリプトを scripts/ へ移した）
-PAPER = os.path.join(os.path.dirname(HERE), "paper")
+PAPER = os.path.join(os.path.dirname(os.path.dirname(HERE)), "paper")
 OUT = os.path.join(HERE, "img")
 P1, P2, AP = "1_robustSwarmOfSoldierCrabs.pdf", "2_emergenceOfACoherentAndCohesiveSwarm.pdf", "2_Appendix.pdf"
 

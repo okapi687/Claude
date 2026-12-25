@@ -1,6 +1,6 @@
 # カニ時計（論文1 の Hourglass Condition）
 
-論文1 の (d) Hourglass Condition（式(10a)(10b)、図16〜19）を実装して、論文3（カニ時計）・論文1 の図と比べて検証するフォルダ。決まりは `CLAUDE.md`、計画（これまでの計画と今後の計画）は `計画.md`、作業の記録は `開発メモ.md`。新しい作業は `計画.md` に計画を書いてから実行する（12/6 に決めた）。12/7 から、カニ時計は論文2版で完成させる（論文1版は進めない）。
+論文1 の (d) Hourglass Condition（式(10a)(10b)、図16〜19）を実装して、論文3（カニ時計）・論文1 の図と比べて検証するフォルダ。決まりは `研究/CLAUDE.md` の「カニ時計」の章、計画（これまでの計画と今後の計画）は `計画.md`、作業の記録は `開発メモ.md`。新しい作業は `計画.md` に計画を書いてから実行する（12/6 に決めた）。12/7 から、カニ時計は論文2版で完成させる（論文1版は進めない）。
 
 手元の元の研究フォルダに移すもの（`MAM_clock.py`・ノートブック・説明の HTML）は `研究/手元用/` にある。
 
@@ -11,7 +11,7 @@
 | `カニ時計.pdf`・`カニ時計.md` | **これまでの検証と今後の課題のまとめ（12/25）。全体をつかむときは、まずこれを読む。** 直すときは md を直して `scripts/make_summary_pdf.py` で作り直す（図は `make_summary_figs.py`、`fig/summary/`） |
 | `計画.md` | これまでの計画（砂1〜砂9）と今後の計画（砂10〜）。目標・一覧・計画ごとの目的・やったこと・結果 |
 | `model/hourglass_paper1.py` | **論文1版**（12/7 から進めていない）：論文1 の今の一番よい版（CrabBestPaper1）＋カニ時計（CrabHourglassPaper1）＋測る関数。`py -3.14 model/hourglass_paper1.py` で元のモデルと同じか確かめられる |
-| `model/hourglass_paper2.py` | **論文2版**（12/7 から、これで完成させる。計画は `計画.md` の砂21〜）：論文2 のベストの設定（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best を import、12/7 から）＋カニ時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
+| `model/hourglass_paper2.py` | **論文2版**（12/7 から、これで完成させる。計画は `計画.md` の砂21〜）：論文2 のベストの設定（`研究/モデル検証/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best を import、12/7 から）＋カニ時計（CrabHourglassPaper2、B の読み方）＋測る関数。`py -3.14 model/hourglass_paper2.py` で元のモデル・12/6 までの `old/hourglass_B.py` と同じか確かめられる |
 | `paper/` | 論文から取り出した図。`論文1の図/`（図16〜19）・`論文3の図/`（図2〜6）。論文の PDF は `研究/paper/` にある（12/25 に重なりをなくした） |
 | `検証/` | 検証のメモ。`00_論文のカニ時計.md`（論文に書いてあること・決めたこと）、`01`〜`07`（テーマごとの検証。12/7 に 18 個のメモを 6 個にまとめた。`06`・`07` は論文2版で完成させる計画 砂21〜） |
 | `scripts/` | 計算と図を作るスクリプト（どれも `研究/カニ時計/` で `py -3.14 scripts/<名前>.py`） |

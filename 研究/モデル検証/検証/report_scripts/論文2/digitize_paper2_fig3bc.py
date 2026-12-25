@@ -10,10 +10,10 @@
   値はおおよそ。
 
 出力
-  研究/検証/report_data/paper2_fig3bc/paper_fig3bc.csv（t, pol_青, pol_赤, pol_緑, dens_青, dens_赤, dens_緑）
-  研究/検証/report_data/paper2_fig3bc/check_digitize.png（元の画像と読み取った線を並べた確認用の図）
+  研究/モデル検証/検証/report_data/paper2_fig3bc/paper_fig3bc.csv（t, pol_青, pol_赤, pol_緑, dens_青, dens_赤, dens_緑）
+  研究/モデル検証/検証/report_data/paper2_fig3bc/check_digitize.png（元の画像と読み取った線を並べた確認用の図）
 
-使い方：py -3.14 研究/検証/report_scripts/論文2/digitize_paper2_fig3bc.py（PyMuPDF が要る：py -3.14 -m pip install pymupdf）
+使い方：py -3.14 研究/モデル検証/検証/report_scripts/論文2/digitize_paper2_fig3bc.py（PyMuPDF が要る：py -3.14 -m pip install pymupdf）
 """
 from pathlib import Path
 
@@ -23,8 +23,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parents[3]          # 研究/（12/19 に report_scripts/論文2/ へ移した）
-PDF = ROOT / "paper" / "2_emergenceOfACoherentAndCohesiveSwarm.pdf"
+ROOT = Path(__file__).resolve().parents[3]          # 研究/モデル検証/（12/19 に report_scripts/論文2/ へ移した）
+PDF = ROOT.parent / "paper" / "2_emergenceOfACoherentAndCohesiveSwarm.pdf"
 OUT = ROOT / "検証" / "report_data" / "paper2_fig3bc"
 
 X_T0, X_T1500 = 763, 1188                           # 横軸の目盛り t=0 と t=1500 の位置

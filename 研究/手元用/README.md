@@ -14,15 +14,15 @@ Claude は元のフォルダを変更しない・読まない（研究/CLAUDE.md
 | `Data/output/fig3bc_30seeds_smooth10.png` | `Data/output/` | 描いた図（10 ステップの移動平均、帯と論文の線あり） |
 | `検証メモ_2026-11-18〜2026-12-14.pdf` | いちばん上 | いつ何を試したかの記録（図10枚）。読むだけの写し（12/25） |
 | `開発メモ_2026-09-19〜2026-11-09.pdf` | いちばん上 | 手書きの開発メモ（9/19〜11/9）を PDF にしたもの。文章は同じ（12/25） |
-| `研究/モデル実装.pdf`（このフォルダの1つ上にある） | いちばん上 | 今の結論と、残っている問題点。読むだけの写し（12/25） |
+| `研究/モデル検証/モデル実装.pdf`（このフォルダの1つ上にある） | いちばん上 | 今の結論と、残っている問題点。読むだけの写し（12/25） |
 | `Model/MAM_clock.py` | `Model/MAM_clock.py`（新しいファイル） | カニ時計のモデルの決定版（`SoldierCrabClock`）。A・weighted・緑・L=4・30×15・N=40 が既定値。切り替えオプションはなく、numpy だけで動く。容器の大きさは `arena_len`・`arena_w` で変えられる。測る関数と図を描く関数は、下のノートブックにある |
 | `MAM_clock_図をつくる.ipynb` | いちばん上（`Model/` と同じ階層。新しいファイル） | カニ時計の動画（MP4）・スナップショット・振動しているかの図（区画の個体数と往復の周期）を作る。保存先は `Data/output/カニ時計/`。`Model/MAM_clock.py` が要る |
 | `カニ時計モデルの説明.html` | どこでもよい（この 1 ファイルだけで見られる） | カニ時計のモデルが何をしているかの説明。動く図・1ステップの流れ・壁の処理・論文と違うところ・使い方 |
 
 - カニ時計の3つは、12/25 に `研究/カニ時計/手元用/` からここに移した。`研究/カニ時計/` で `py -3.14 scripts/check_handy_model.py` を動かすと、`MAM_clock.py` が決めた設定（`hourglass_paper2.py` の `FINAL`）と同じ軌跡になるか確かめられる。説明の HTML は `py -3.14 scripts/make_handy_model_html.py` で作り直せる
-- PDF の元の原稿は ClaudeCode の `研究/検証メモ_….md`・`研究/モデル実装.md`・`研究/開発メモ/`（9〜10月と、11月の 11/1・11/9）。直すときは原稿を直し、`研究/` で `py -3.14 検証/report_scripts/共通/make_model_pdf.py` を動かして作り直し、移し直す
-- npz と png は Git に入れていない（`研究/出力/` と同じ扱い）。この端末にだけある
-- npz は、ClaudeCode の `研究/出力/図3bc_paper2_best_T1500_30シード.npz`（`SoldierCrabSwarm_paper2_best` で計算）を、手元のファイル名とキーに直したもの。手元の `SoldierCrabSwarm_noVM_best` と同じ軌跡になることは 12/14 にシード 0 で確かめた
+- PDF の元の原稿は ClaudeCode の `研究/モデル検証/検証メモ_….md`・`研究/モデル検証/モデル実装.md`・`研究/モデル検証/開発メモ/`（9〜10月と、11月の 11/1・11/9）。直すときは原稿を直し、`研究/` で `py -3.14 検証/report_scripts/共通/make_model_pdf.py` を動かして作り直し、移し直す
+- npz と png は Git に入れていない（`研究/モデル検証/出力/` と同じ扱い）。この端末にだけある
+- npz は、ClaudeCode の `研究/モデル検証/出力/図3bc_paper2_best_T1500_30シード.npz`（`SoldierCrabSwarm_paper2_best` で計算）を、手元のファイル名とキーに直したもの。手元の `SoldierCrabSwarm_noVM_best` と同じ軌跡になることは 12/14 にシード 0 で確かめた
 - ノートブックは `from Model.MAM_basic_noVM import SoldierCrabSwarm_noVM_best` を使うので、ClaudeCode の中では動かない。元のフォルダに移してから実行する
 
 ## 元のフォルダの README.md に足すとよい行（任意）

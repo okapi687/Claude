@@ -1,4 +1,4 @@
-"""研究/ の md から PDF を作る（12/23。12/25 に検証メモも作れるようにした）。
+"""研究/モデル検証/ の md から PDF を作る（12/23。12/25 に検証メモも作れるようにした）。
 
 - モデル実装.md → モデル実装.pdf
 - 検証メモ_….md → 手元用/検証メモ_….pdf（元の研究フォルダに移す、読むだけの写し）
@@ -16,9 +16,9 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]          # 研究/
+ROOT = Path(__file__).resolve().parents[3]          # 研究/モデル検証/
 MEMO = "検証メモ_2026-11-18〜2026-12-14"
-DOCS = [(ROOT / "モデル実装.md", ROOT / "モデル実装.pdf"), (ROOT / f"{MEMO}.md", ROOT / "手元用" / f"{MEMO}.pdf")]
+DOCS = [(ROOT / "モデル実装.md", ROOT / "モデル実装.pdf"), (ROOT / f"{MEMO}.md", ROOT.parent / "手元用" / f"{MEMO}.pdf")]
 DEVLOG = "開発メモ_2026-09-19〜2026-11-09"
 
 # PNG の図の幅（mm）。SVG（make_model_figs.py で作る）は、描いた大きさのまま載せる
@@ -105,6 +105,8 @@ def convert(md, width=WIDTH):
             i += 1
         elif m := re.match(r"!\[(.*?)\]\((.*?)\)", l):
             path = ROOT / m[2]
+            if not path.exists():                          # カニ時計.md の図は 研究/ からの場所で書いてある
+                path = ROOT.parent / m[2]
             if not path.exists():
                 raise FileNotFoundError(path)
             cap = lines[i + 2]
@@ -206,4 +208,4 @@ if __name__ == "__main__":
     for src, out in DOCS:
         md = src.read_text(encoding="utf-8")
         make(convert(memo(md), MEMO_WIDTH) if src.stem == MEMO else convert(md), src.stem, out)
-    make(devlog(), DEVLOG, ROOT / "手元用" / f"{DEVLOG}.pdf")
+    make(devlog(), DEVLOG, ROOT.parent / "手元用" / f"{DEVLOG}.pdf")

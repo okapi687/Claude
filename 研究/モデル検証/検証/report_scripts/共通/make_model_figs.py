@@ -1,4 +1,4 @@
-"""研究/モデル実装.pdf に入れる図を、紙に載る大きさで描く（12/24）。
+"""研究/モデル検証/モデル実装.pdf に入れる図を、紙に載る大きさで描く（12/24）。
 
 使い方：py -3.14 検証/report_scripts/共通/make_model_figs.py
 出力：検証/report_fig/summary/*.svg
@@ -76,7 +76,7 @@ def fig_alpha():
 
 def fig_3bc():
     z = np.load(DATA / "paper2_fig3bc_30seeds.npz")
-    rows = list(csv.DictReader(open(KEN / "手元用/Data/paper2_fig3bc.csv", encoding="utf-8-sig")))
+    rows = list(csv.DictReader(open(KEN.parent / "手元用/Data/paper2_fig3bc.csv", encoding="utf-8-sig")))
     t = np.arange(10, 1501)
     fig, ax = plt.subplots(2, 3, figsize=(W, 4.3), sharex=True, sharey="row", layout="constrained")
     for i, (key, lab) in enumerate((("pol", "整列度"), ("dens", "密度"))):

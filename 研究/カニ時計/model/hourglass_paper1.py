@@ -8,7 +8,7 @@ hourglass_paper1.py — 論文1版のカニ時計のモデル（12/6）
 （確かめ方：`研究/カニ時計/` で  py -3.14 model/hourglass_paper1.py ）。
 
 ■ もとにするモデル（CrabBestPaper1）：論文1 の今の一番よい版
-  `研究/model/MAM_paper1.py` の CrabSwarmPaper1 から、次の設定で使う処理だけを取り出したもの。
+  `研究/モデル検証/model/MAM_paper1.py` の CrabSwarmPaper1 から、次の設定で使う処理だけを取り出したもの。
       alpha_scale=1, int_mode="round", ma_rule="sequential", vm_source="disp", popularity="transition"
   文面どおり（MAM_paper1 の既定）と違うところ
     - Int を四捨五入（round）にする。文面（X ≤ x < X+1）は floor だが、floor だと遷移が平均 (−0.5, −0.5) ずれる
@@ -492,7 +492,7 @@ if __name__ == "__main__":
     # もとのモデルが CrabSwarmPaper1(**BEST) と同じ軌跡になるか、カニ時計が壁に入らないかを確かめる
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))     # 研究/
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "モデル検証"))     # 研究/モデル検証/
     from model.MAM_paper1 import CrabSwarmPaper1
 
     ok_all = True

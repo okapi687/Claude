@@ -240,7 +240,7 @@ save_fig(fig, "p2_fig4c_both")
 # ================================================================ (3) 論文の図の切り抜き
 try:
     import pymupdf
-    PAPER = os.path.join(KEN, "paper")
+    PAPER = os.path.join(os.path.dirname(KEN), "paper")
     CROPS = {
         "p2_fig4c": ("2_emergenceOfACoherentAndCohesiveSwarm.pdf", 6, (355, 250, 560, 432)),   # 論文2 図4c：2体の加速の力
         "p2_figS4": ("2_Appendix.pdf", 8, (183, 128, 500, 340)),                               # 付録 図S4（説明文では Figure S3）：3体

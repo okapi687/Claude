@@ -12,9 +12,9 @@ hand_run.py — 砂40：手元でカニ時計（論文2版）を動かして見�
     py -3.14 scripts/hand_run.py --list                # 設定の一覧
 
 手元のフォルダに移すとき
-  - モデルは model/hourglass_paper2.py（カニ時計）と、その中で import する研究/model/MAM_basic_paper2_best.py（もとのモデル）の 2 つが要る
+  - モデルは model/hourglass_paper2.py（カニ時計）と、その中で import する研究/モデル検証/model/MAM_basic_paper2_best.py（もとのモデル）の 2 つが要る
   - 下の MODEL_DIR を、hourglass_paper2.py を置いたフォルダに直す。hourglass_paper2.py の中の
-    「parents[2] / "model"」も、MAM_basic_paper2_best.py を置いたフォルダに合わせる
+    「parents[2] / "モデル検証" / "model"」も、MAM_basic_paper2_best.py を置いたフォルダに合わせる
   - 要るのは numpy と matplotlib（GIF は matplotlib と Pillow で作る。ffmpeg は要らない）
 """
 import argparse

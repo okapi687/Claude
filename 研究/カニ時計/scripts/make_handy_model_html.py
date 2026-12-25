@@ -3,7 +3,7 @@ make_handy_model_html.py — 手元用のモデル（研究/手元用/Model/MAM_
 
 出力：研究/手元用/カニ時計モデルの説明.html（図も動画のデータも埋め込むので、この 1 ファイルだけで見られる）
 見た目・式の書き方・小さな例（4 匹）は、論文2 のベストのモデルの説明を作った
-研究/検証/report_scripts/論文2/make_paper2_best_algo_html.py のものを import して使う（書き換えない）
+研究/モデル検証/検証/report_scripts/論文2/make_paper2_best_algo_html.py のものを import して使う（書き換えない）
 使い方（研究/カニ時計/ で）：py -3.14 scripts/make_handy_model_html.py
 """
 import base64
@@ -16,7 +16,7 @@ from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT.parent / "手元用"))
-sys.path.insert(0, str(ROOT.parent / "検証" / "report_scripts" / "論文2"))
+sys.path.insert(0, str(ROOT.parent / "モデル検証" / "検証" / "report_scripts" / "論文2"))
 import make_paper2_best_algo_html as A  # noqa: E402
 from Model.MAM_clock import SoldierCrabClock  # noqa: E402
 

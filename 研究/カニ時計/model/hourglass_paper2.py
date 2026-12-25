@@ -1,15 +1,15 @@
 """
 hourglass_paper2.py — 論文2版のカニ時計のモデル（12/6 にまとめ直した）
 
-論文2 のベストの設定の相互予期モデル（`研究/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best、トーラス）に、
+論文2 のベストの設定の相互予期モデル（`研究/モデル検証/model/MAM_basic_paper2_best.py` の SoldierCrabSwarm_paper2_best、トーラス）に、
 論文1 の (d) Hourglass Condition（式(10a)(10b)）を足したカニ時計のモデル（CrabHourglassPaper2）と、測る関数をまとめたもの。
 12/3〜12/6 の `crab_best.py`（CrabBest）と `hourglass_B.py`（CrabHourglassB）をもとにした（`old/` に残してある）。
-12/7 に、もとにするモデルをこのファイルの中のコピー（CrabBestPaper2）から `研究/model/MAM_basic_paper2_best.py` の import に変えた。
+12/7 に、もとにするモデルをこのファイルの中のコピー（CrabBestPaper2）から `研究/モデル検証/model/MAM_basic_paper2_best.py` の import に変えた。
 同じ引数・同じ seed なら、SoldierCrabSwarm_paper2_best は CrabSwarmPaper2(**PRESETS["best"]) と、CrabHourglassPaper2 は
 CrabHourglassB と同じ軌跡になる（確かめ方：`研究/カニ時計/` で  py -3.14 model/hourglass_paper2.py ）。
 
 ■ もとにするモデル（SoldierCrabSwarm_paper2_best）：論文2 のベストの設定
-  `研究/model/MAM_paper2.py` の CrabSwarmPaper2 から、PRESETS["best"]（alpha_scale=2, int_mode="round"）で使う処理だけを
+  `研究/モデル検証/model/MAM_paper2.py` の CrabSwarmPaper2 から、PRESETS["best"]（alpha_scale=2, int_mode="round"）で使う処理だけを
   取り出したもの。付録の文面と違うのは2つだけ（先生の答え（11/24）：論文に合うならそれで進めてよい）
     - ξ の範囲を [-2απ, 2απ] にする（α 2倍。論文2 p.4「α=0.5 でほぼ全方向」に合わせた読み方。付録の式(3)は [-απ, απ]）
     - Int を四捨五入（round）にする。文面（X ≤ x < X+1）は floor だが、floor だと遷移が平均 (−0.5, −0.5) ずれる
@@ -47,7 +47,7 @@ CrabHourglassB と同じ軌跡になる（確かめ方：`研究/カニ時計/` 
     "swarm"（トーラスで作った群れを容器の真ん中に移す）もある
   更新の順番（update、12/8 の砂30）
     "seq"  : 既定。もとにするモデルと同じ（ランダムな順に1体ずつ、自分の遷移先で一番人気のサイトへ）
-    "flow" : 論文2 本文の図2（流れ図）どおり。`研究/検証/report_scripts/planR_flowchart.py` の Flow の
+    "flow" : 論文2 本文の図2（流れ図）どおり。`研究/モデル検証/検証/report_scripts/planR_flowchart.py` の Flow の
              ma_mode="site"・follow_mode="site"・free_mode="vector"（site_tie・ma_pick は "angle"）と同じ処理を写したもの。
              相互予期：まだ取られていない空きサイトのうち人気度（ステップの最初に数えたもの）が一番高いサイトに、
                そこへの遷移の向きが基本ベクトルに一番近い個体が入る（同じ人気度のサイトは、その角度が小さいサイトから）。
@@ -70,9 +70,9 @@ from pathlib import Path
 
 import numpy as np
 
-# もとにするモデルは 研究/model/MAM_basic_paper2_best.py をそのまま使う（12/7。それまではこのファイルの中にコピーがあった）。
-# 研究/model をパスに足して、ファイル名で読み込む（研究/カニ時計/model と名前がぶつからないように "model." を付けない）
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "model"))
+# もとにするモデルは 研究/モデル検証/model/MAM_basic_paper2_best.py をそのまま使う（12/7。それまではこのファイルの中にコピーがあった）。
+# 研究/モデル検証/model をパスに足して、ファイル名で読み込む（研究/カニ時計/model と名前がぶつからないように "model." を付けない）
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "モデル検証" / "model"))
 from MAM_basic_paper2_best import SoldierCrabSwarm_paper2_best, CONDITIONS, COLORS  # noqa: E402,F401
 
 # CrabSwarmPaper2 に渡すと同じモデルになる設定（MAM_paper2.PRESETS["best"] と同じ）
@@ -480,7 +480,7 @@ def largest_cluster(pos, r=2):
 if __name__ == "__main__":
     # 元のモデルと同じ軌跡になるかを確かめる
     here = Path(__file__).resolve().parent
-    sys.path.insert(0, str(here.parents[1]))                  # 研究/
+    sys.path.insert(0, str(here.parents[1] / "モデル検証"))   # 研究/モデル検証/
     sys.path.insert(0, str(here.parent / "old"))              # 研究/カニ時計/old
     from model.MAM_paper2 import CrabSwarmPaper2, PRESETS
     from hourglass_B import CrabHourglassB
@@ -511,7 +511,7 @@ if __name__ == "__main__":
     m.run(300)
     print(f"once（緑）: 300 ステップ動いた（壁の近くの個体 {int(m.near_wall.sum())}）")
     # update="flow"：トーラスで計画R の Flow（流れ図どおり（全部））と同じ軌跡か
-    sys.path.insert(0, str(here.parents[1] / "検証" / "report_scripts"))
+    sys.path.insert(0, str(here.parents[1] / "モデル検証" / "検証" / "report_scripts"))
     from planR_flowchart import Flow
     for name, cond in CONDITIONS.items():
         a = _FlowTorus(seed=3, **cond)
