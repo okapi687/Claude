@@ -316,7 +316,7 @@ swarm.wall          # 壁のサイト（True が壁）</code></pre></div>
 <tr><td><code>alpha</code></td><td>α</td><td class="v">0.5</td><td>候補の向きの散らばり。論文の値のまま渡す（中で 2 倍にする）</td></tr>
 <tr><td><code>c</code></td><td>c</td><td class="v">2</td><td>相互予期に必要な票の数</td></tr>
 <tr><td><code>omega</code></td><td>ω</td><td class="v">5</td><td>今の向きを保つ重み</td></tr>
-<tr><td><code>arena_len</code>, <code>arena_w</code></td><td>—</td><td class="v">30, 15</td><td>容器の長さと幅</td></tr>
+<tr><td><code>arena_len</code>, <code>arena_w</code></td><td>—</td><td class="v">30, 15</td><td>容器の長さと幅。長さ ≧ 幅にする。片方だけが奇数だと、床の幅は 1 マス狭くなる（30×15 も床の幅は 14）</td></tr>
 <tr><td><code>R_W</code></td><td>N<sub>W</sub></td><td class="v">2</td><td>壁の処理を受ける距離</td></tr>
 <tr><td><code>seed</code></td><td>—</td><td class="v">None</td><td>乱数シード。同じ値なら同じ動きになる</td></tr></table></div></section>
 </main></div>

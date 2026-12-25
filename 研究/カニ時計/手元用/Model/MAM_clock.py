@@ -33,8 +33,11 @@ MAM_clock.py — カニ時計のモデルの決定版（12/25）
     swarm = SoldierCrabClock(seed=0)
     history = swarm.run(2000, record_history=True)     # 位置の履歴 (2001, N, 2)
     swarm.wall                                         # 壁のサイト (S, S)。True が壁
+    SoldierCrabClock(arena_len=60, arena_w=30)         # 容器の大きさを変える（長さ 60、幅 30）
     swarm.x0, swarm.x1                                 # 容器の左端と右端の x。3等分すると 左・中央・右 の区画
 """
+import warnings
+
 import numpy as np
 
 
@@ -51,8 +54,9 @@ class SoldierCrabClock:
     c : int, default 2              人気度の閾値（ζ ≧ c で相互予期が成立）
     omega : float, default 5        ω（式(13)。大きいほど今の向きを保つ）
     seed : int or None              乱数シード
-    arena_len : int, default 30     容器の長さ（x 方向。両端の半円を含む）
-    arena_w : int, default 15       容器の幅（y 方向）
+    arena_len : int, default 30     容器の長さ（x 方向。両端の半円を含む）。arena_w 以上にする
+    arena_w : int, default 15       容器の幅（y 方向）。長さと幅の片方だけが奇数だと、床の幅は 1 マス狭くなる
+                                    （既定の 30×15 も床の幅は 14。検証は全部この形なので、そのまま使う）
     R_W : float, default 2          壁を見る近傍 N_W の半径（ユークリッド距離）
 
     Attributes
@@ -65,6 +69,7 @@ class SoldierCrabClock:
     S : int                         場の一辺（S×S。容器のまわりは全部壁）
     wall : (S, S) bool              壁のサイト
     x0, x1 : float                  容器の左端と右端の x
+    floor_w : int                   実際の床の幅（一番広い所のマスの数）
     """
 
     def __init__(self, N=40, L=4.0, P=40, alpha=0.5, c=2, omega=5.0, seed=None,
@@ -105,6 +110,9 @@ class SoldierCrabClock:
         壁のサイトの接線の向き θw は、中心線からそのサイトへ向かう向きに垂直な向きにする。
         まわりの壁を L より厚くしてあるので、遷移先が場の外に出ることはない。
         """
+        if not self.arena_len >= self.arena_w > 0:
+            raise ValueError(f"arena_len（長さ {self.arena_len}）は arena_w（幅 {self.arena_w}）以上にしてください。"
+                             "長いほうを arena_len に入れます。")
         margin = int(np.ceil(self.L)) + 2
         self.S = S = self.arena_len + 2 * margin
         self.x0, self.x1 = margin - 0.5, margin + self.arena_len - 0.5
@@ -116,6 +124,12 @@ class SoldierCrabClock:
         ny = Y - yc
         self.wall = np.hypot(nx, ny) >= r
         self.theta_w = np.arctan2(ny, nx) + np.pi / 2
+
+        # 中心線がマスの真ん中と境目のどちらに来るかで、床の幅が指定とずれることがある。既定の 30×15 では知らせない
+        self.floor_w = int((~self.wall).sum(axis=1).max())
+        if self.floor_w != self.arena_w and (self.arena_len, self.arena_w) != (30, 15):
+            warnings.warn(f"床の幅は {self.floor_w} マスになります（指定は {self.arena_w}）。"
+                          "長さと幅を、両方とも偶数か両方とも奇数にすると、指定どおりになります。", stacklevel=3)
 
     def _make_tangent_table(self):
         """
