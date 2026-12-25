@@ -2,6 +2,7 @@
 
 - モデル実装.md → モデル実装.pdf
 - 検証メモ_….md → 手元用/検証メモ_….pdf（元の研究フォルダに移す、読むだけの写し）
+- 開発メモ/2026-09〜10.md と 2026-11.md の 11/1・11/9 → 手元用/開発メモ_….pdf（手書きの開発メモ。文章は変えない）
 
 使い方：py -3.14 検証/report_scripts/共通/make_model_pdf.py（図を描き直すときは、先に make_model_figs.py）
 「> ○ …」の行は、話題の結論の帯になる（○ △ × ⇒ で色が変わる）。
@@ -18,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]          # 研究/
 MEMO = "検証メモ_2026-11-18〜2026-12-14"
 DOCS = [(ROOT / "モデル実装.md", ROOT / "モデル実装.pdf"), (ROOT / f"{MEMO}.md", ROOT / "手元用" / f"{MEMO}.pdf")]
+DEVLOG = "開発メモ_2026-09-19〜2026-11-09"
 
 # PNG の図の幅（mm）。SVG（make_model_figs.py で作る）は、描いた大きさのまま載せる
 WIDTH = {"fig01_int_bias": 105, "sem_fan": 150}
@@ -47,6 +49,8 @@ pre { background: #f1f3f5; padding: 2.5mm 3.5mm; margin: 0 0 2.5mm; font-size: 8
 figure { margin: 1mm 0 3mm; text-align: center; break-inside: avoid; } img { max-width: 100%; display: block; margin: 0 auto; }
 li ul { margin: 0.5mm 0 1mm; } li.go { list-style: none; } li.go::before { content: "⇒"; color: #1f4e79; font-weight: 700; margin-left: -5mm; margin-right: 1.5mm; }
 .label { font-weight: 700; color: #1f4e79; }
+.log section { margin: 0 0 6mm; } .log h1 + p { margin-bottom: 5mm; } .log section h3 { border-bottom: 0.4mm solid #1f4e79; padding-bottom: 0.8mm; } .log h4 { font-size: 10.3pt; margin: 1.5mm 0 0.5mm; }
+.log p { margin: 0 0 0.8mm; } .log li p { margin: 0; } .log ul { margin: 0 0 1.5mm; } .log .found { color: #1f4e79; font-weight: 700; }
 figcaption { text-align: left; font-size: 9pt; line-height: 1.55; color: #444; margin-top: 1.2mm; }
 """
 
@@ -138,6 +142,47 @@ def convert(md, width=WIDTH):
     return "\n".join(out + ["</section>"] * opened)
 
 
+def devlog():
+    """手書きの開発メモ用：1行の改行をそのまま残す。全角空白で始まる行は、すぐ上の項目の続きにする"""
+    old, nov = ((ROOT / "開発メモ" / f"2026-{m}.md").read_text(encoding="utf-8") for m in ("09〜10", "11"))
+    days = [d for md in (nov, old) for d in re.split(r"(?m)^## ", md)[1:]]
+    days = [d for d in days if re.match(r"(11/9|11/1|10/\d+|9/\d+)\n", d)]      # 11/18 からは検証メモにある
+    out = ["<h1>開発メモ：2026-09-19〜2026-11-09</h1>",
+           "<p>モデルを作りながら書いた、日付ごとのメモ（新しい順）。文章は書いたときのまま。「⇒」の行は、試して分かったことや自分の答え。続きは検証メモ（11/18〜12/14）。</p>"]
+    for d in days:
+        head, *lines = d.strip().splitlines()
+        out.append(f"<section><h3>{head}</h3>")
+        item = None                                   # 書いている途中の箇条書き（その項目の中の行）
+        items = []
+
+        def flush():
+            nonlocal item, items
+            if items:
+                out.append("<ul>" + "".join("<li>" + "".join(x) + "</li>" for x in items) + "</ul>")
+            item, items = None, []
+
+        for l in lines:
+            text = l.strip(" 　")
+            if not text or text == "---":
+                flush()
+                continue
+            p = f"<p{' class=found' if text[0] == '⇒' else ''}>{inline(text.lstrip('#').strip() if text[0] == '#' else text)}</p>"
+            if text[0] == "#":
+                flush()
+                out.append(p.replace("<p>", "<h4>").replace("</p>", "</h4>"))
+            elif m := re.match(r"(- |・)", l):
+                item = [f"<p>{inline(l[m.end():])}</p>"]
+                items.append(item)
+            elif item is not None and l[0] in " 　":
+                item.append(p.replace("<p", '<p style="margin-left:1em"', 1) if l.startswith("　　") else p)
+            else:
+                flush()
+                out.append(p)
+        flush()
+        out.append("</section>")
+    return '<div class="log">' + "\n".join(out) + "</div>"
+
+
 def browser():
     for base in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
         for rel in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe"):
@@ -147,12 +192,10 @@ def browser():
     return shutil.which("google-chrome") or shutil.which("chromium")
 
 
-def make(src, out):
-    md = src.read_text(encoding="utf-8")
-    body = convert(memo(md), MEMO_WIDTH) if src.stem == MEMO else convert(md)
+def make(body, title, out):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         page, pdf = Path(tmp) / "page.html", Path(tmp) / "out.pdf"
-        page.write_text(f'<!doctype html><html lang="ja"><meta charset="utf-8"><title>{src.stem}</title><style>{CSS}</style>{body}</html>', encoding="utf-8")
+        page.write_text(f'<!doctype html><html lang="ja"><meta charset="utf-8"><title>{title}</title><style>{CSS}</style>{body}</html>', encoding="utf-8")
         subprocess.run([browser(), "--headless", "--disable-gpu", f"--user-data-dir={tmp}/profile", "--no-pdf-header-footer",
                         f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=120)
         shutil.copyfile(pdf, out)
@@ -161,4 +204,6 @@ def make(src, out):
 
 if __name__ == "__main__":
     for src, out in DOCS:
-        make(src, out)
+        md = src.read_text(encoding="utf-8")
+        make(convert(memo(md), MEMO_WIDTH) if src.stem == MEMO else convert(md), src.stem, out)
+    make(devlog(), DEVLOG, ROOT / "手元用" / f"{DEVLOG}.pdf")
