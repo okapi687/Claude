@@ -1,4 +1,4 @@
-"""カニ時計の検証のまとめ（PowerPoint）：12/3〜12/7 にやったこと（計画 砂1〜砂20）。引数: 出力 pptx（省略すると ./2026-12-07_砂時計の検証.pptx）
+"""カニ時計の検証のまとめ（PowerPoint）：12/3〜12/7 にやったこと（計画 砂1〜砂20）。引数: 出力 pptx（省略すると ./old/2026-12-07_砂時計の検証.pptx）
 見た目と部品は 研究/報告資料/make_slides_seminar.py と同じ（このフォルダの外は書き換えないので、部品はコピーした）。
 - 図：../fig/*.png（各計画のスクリプトで作ったもの）、../paper/論文1の図/（論文1 の図16・18・19）、./img/（../fig から切り出したもの。下の make_crops で作る）
 - 中身の数値は ../検証/ のメモ（00〜05）と ../計画.md から
@@ -391,6 +391,6 @@ def build():
 if __name__ == "__main__":
     make_crops()
     build()
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "2026-12-07_砂時計の検証.pptx")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "old", "2026-12-07_砂時計の検証.pptx")
     prs.save(out)
     print(f"{PAGE[0]} 枚：{out}")

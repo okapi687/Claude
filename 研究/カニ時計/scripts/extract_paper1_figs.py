@@ -23,7 +23,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                                   # 研究/カニ時計/
-PDF = ROOT / "paper" / "1_robustSwarmOfSoldierCrabs.pdf"
+PDF = ROOT.parent / "paper" / "1_robustSwarmOfSoldierCrabs.pdf"
 DATA = PDF.read_bytes()
 OBJ = {185: "fig16", 191: "fig17", 193: "fig18", 201: "fig19"}
 

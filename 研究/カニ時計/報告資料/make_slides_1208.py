@@ -1,5 +1,5 @@
 """カニ時計の実装と検証で試したことの全部のまとめ（PowerPoint）：12/3〜12/8、計画 砂1〜砂30。
-引数: 出力 pptx（省略すると ./2026-12-08_砂時計で試したこと.pptx）
+引数: 出力 pptx（省略すると ./old/2026-12-08_砂時計で試したこと.pptx）
 - 部品（slide・table・box など）は同じフォルダの make_slides.py（12/7、砂1〜砂20 のまとめ）のものを import して使う
 - 図：../fig/*.png（各計画のスクリプトで作ったもの）、../paper/論文1の図/、./img/
   ./img/sem_hg_wall.png・sem_hg_osc_model.png は 研究/報告資料/make_figs_hourglass.py で作ったものをコピーした
@@ -608,6 +608,6 @@ if __name__ == "__main__":
     M.make_crops()
     make_crops2()
     build()
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "2026-12-08_砂時計で試したこと.pptx")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "old", "2026-12-08_砂時計で試したこと.pptx")
     prs.save(out)
     print(f"{M.PAGE[0]} 枚：{out}")

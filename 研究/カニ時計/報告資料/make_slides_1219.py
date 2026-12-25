@@ -1,6 +1,6 @@
 """カニ時計の説明資料（PowerPoint）：12/19 に「実装 → 試したこと（問題 → 試したこと → 結果）→ 結果」の流れで作り直した。
 中身は 12/8 の資料（make_slides_1208.py、砂1〜砂30 をやった順に並べたもの）と同じ計画・同じ数値で、並べ方だけを変えた。
-引数: 出力 pptx（省略すると ./2026-12-19_砂時計の説明.pptx）
+引数: 出力 pptx（省略すると ./old/2026-12-19_砂時計の説明.pptx）
 - 部品（slide・table・box など）は make_slides.py、計画1枚のスライド（plan）と章の扉（section）は make_slides_1208.py のものを使う
 - 図：../fig/*.png、../paper/論文1の図/、./img/（切り出しは make_slides.make_crops・make_slides_1208.make_crops2 で作る）
 - 数値はすべて ../計画.md と ../検証/00〜07 のメモから写した（スライドで新しく計算した値はない）
@@ -445,6 +445,6 @@ if __name__ == "__main__":
     M.make_crops()
     B.make_crops2()
     build()
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "2026-12-19_砂時計の説明.pptx")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "old", "2026-12-19_砂時計の説明.pptx")
     prs.save(out)
     print(f"{M.PAGE[0]} 枚：{out}")
